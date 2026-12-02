@@ -144,6 +144,7 @@ Webhook handlers stay platform-specific (signature, event shape, send-reply API)
 - `docs/counter-sop.md` — One-page Thai guide for the counter and phone staff: what the `MC-`/`CL-` website ref code is, the three ways it arrives, where to record a visit (cert admin field, `/admin/redeem`, or the lead pipeline), what never to do (never require a code), and common problems.
 - `src/config/moved-to-hospital.ts` — blog posts that now live on www.2uhospital.com (301 + sitemap exclusion); add a slug only after the hospital article is live. See Recent decisions 2026-11-13.
 - `docs/workpermit-google-ads.md` — Google Ads brief for `/foreign/workpermit` (the 2569 work-permit renewal campaign): keyword set + negatives, tracking template, conversion actions (`workpermit_*` → `ads_conversion_Contact_Us_1`), offline import query for `source in ('workpermit-landing','workpermit-chat')`, ad-policy notes (never imply free), sales SOP.
+- `docs/workpermit-renewal-posts.md` — ready-to-send LINE broadcast / Facebook copy (th + my) for the 2569 renewal, pointing at the hospital's `/mou` guide with per-channel utm. Expires with the round on 11 ธ.ค. 2569 20.00.
 
 ## FB Page Stories (daily autopost)
 - `scripts/fb_story.py` + `.github/workflows/fb_story.yml` — **cron ปิดอยู่** (เดิม 02:00 UTC = 09:00 BKK) ดู "FB cron ปิดชั่วคราว" ด้านล่าง
