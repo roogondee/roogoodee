@@ -44,7 +44,7 @@ export default function ForeignClient() {
   return (
     <main className="min-h-screen bg-cream">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <NavBar ctaHref="/contact?service=foreign" />
+      <NavBar />
 
       {/* DEADLINE BANNER — links to the dated campaign page; remove once 11 ธ.ค. 2569 has passed */}
       <section className="pt-20 md:pt-24 px-6 md:px-20 pb-2">

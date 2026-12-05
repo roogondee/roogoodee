@@ -38,13 +38,13 @@ export const MOU_TOPICS: MouTopic[] = [
   {
     id: 'price',
     q: 'chatQPrice', a: 'chatAPrice',
-    actions: ['form', 'call'],
+    actions: ['line', 'call'],
     keywords: ['ราคา', 'กี่บาท', 'เท่าไหร่', 'เท่าไร', 'ค่าตรวจ', 'ค่าใช้จ่าย', 'ใบเสนอราคา', 'ใบกำกับภาษี', 'price', 'cost', 'howmuch', 'fee', 'quote', 'baht'],
   },
   {
     id: 'group',
     q: 'chatQGroup', a: 'chatAGroup',
-    actions: ['form', 'call'],
+    actions: ['line', 'call'],
     keywords: ['หมู่คณะ', 'เป็นกลุ่ม', 'กลุ่มใหญ่', 'หลายคน', 'นายจ้าง', 'บริษัท', 'พนักงาน', 'จองคิว', 'นัดหมาย', 'นัดล่วงหน้า', 'group', 'company', 'employer', 'booking', 'appointment', 'bulk'],
   },
   {
@@ -80,7 +80,7 @@ export const MOU_TOPICS: MouTopic[] = [
   {
     id: 'walkin',
     q: 'chatQWalkin', a: 'chatAWalkin',
-    actions: ['call', 'form'],
+    actions: ['call', 'line'],
     keywords: ['walkin', 'มาเอง', 'ไม่ได้นัด', 'ไม่ต้องนัด', 'เดินเข้า', 'มาเลย', 'ภาษาพม่า', 'ล่าม', 'สื่อสาร', 'ภาษา', 'language', 'interpreter', 'burmese'],
   },
   {
