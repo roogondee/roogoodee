@@ -9,6 +9,9 @@ import WorkPermitChat from '@/components/ui/WorkPermitChat'
 import WorkPermitLeadForm from '@/components/ui/WorkPermitLeadForm'
 import WorkPermitStickyBar from '@/components/ui/WorkPermitStickyBar'
 import CertPromoBanner from '@/components/ui/CertPromoBanner'
+import { HOSPITAL_ORIGIN } from '@/config/moved-to-hospital'
+
+const HOSPITAL_LOCALES = new Set(['th', 'en', 'my', 'km', 'lo'])
 import { trackWorkPermitCallClick, trackWorkPermitLineClick } from '@/lib/analytics/track'
 
 const PHONE_TEL = 'tel:0819023540'
@@ -51,7 +54,7 @@ function LineButton({ position, label, className = '' }: { position: string; lab
 }
 
 export default function ForeignWorkPermitClient({ daysLeft }: { daysLeft: number }) {
-  const { t } = useTranslation()
+  const { t, locale } = useTranslation()
   const w = t.foreignWorkpermit
 
   const KEY_DATES = [
@@ -288,6 +291,23 @@ export default function ForeignWorkPermitClient({ daysLeft }: { daysLeft: number
             ))}
           </div>
         </div>
+      </section>
+
+      {/* Full MOU / Cabinet Resolution guide on the hospital site (2uhospital.com/<lang>/mou).
+          The hospital has th/en/my/km/lo; any other locale opens the Thai page. */}
+      <section className="pb-16 md:pb-20 px-6 md:px-20 bg-white">
+        <a
+          href={`${HOSPITAL_ORIGIN}/${HOSPITAL_LOCALES.has(locale) ? locale : 'th'}/mou?utm_source=roogondee&utm_medium=referral&utm_campaign=workpermit_guide#mou-vs-cabinet`}
+          target="_blank"
+          rel="noopener"
+          className="max-w-3xl mx-auto flex flex-col sm:flex-row sm:items-center gap-4 rounded-2xl border border-mint/30 bg-cream p-6 hover:bg-mint/5 transition-colors"
+        >
+          <span className="flex-1">
+            <span className="block text-xs font-bold tracking-widest uppercase text-mint mb-1">{w.hospitalGuideLabel}</span>
+            <span className="block text-sm text-muted leading-relaxed">{w.hospitalGuideDesc}</span>
+          </span>
+          <span className="shrink-0 rounded-full bg-forest text-white text-sm font-semibold px-5 py-3">{w.hospitalGuideCta} ↗</span>
+        </a>
       </section>
 
       {/* Final CTA */}
