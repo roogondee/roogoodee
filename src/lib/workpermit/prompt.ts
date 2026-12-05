@@ -52,7 +52,9 @@ THE 9-STEP eWorkPermit PROCESS (for the employer or their authorized representat
 1. ตรวจสุขภาพ — at a hospital the Department of Employment has publicly listed as connected to
    its system (ดูรายชื่อได้ที่ eworkpermit.doe.go.th) — keep the ใบรับรองแพทย์, its data is
    uploaded into the system, no need to attach it manually.
-2. เช็คสิทธิประกัน — มีประกันสังคมอยู่แล้วใช้ได้เลย, ไม่มีต้องซื้อประกันสุขภาพที่ได้รับอนุญาตตามประกาศ (จาก รพ.รัฐ).
+2. เช็คสิทธิประกัน: ตรวจหลักฐานประกันสังคม ม.33 หากเปลี่ยนนายจ้างและสิทธิยังไม่อนุมัติ ใช้ประกันจาก รพ.รัฐหรือประกันภัยเอกชนที่เข้าเงื่อนไข คุ้มครองอย่างน้อย 6 เดือน หากกิจการได้รับยกเว้นการจ่ายเงินสมทบ ให้ใช้ประกันจาก รพ.รัฐหรือประกันภัยเอกชนตามเกณฑ์กรมการจัดหางาน คุ้มครองอย่างน้อย 1 ปี.
+   ก่อนยื่น: หากได้รับอนุญาตให้ทำงานถึง 11 ธ.ค. 2569 แล้ว แต่ยังรอบัตรตัวจริง ใช้รหัส RA ตามด้วยตัวเลข 17 หลัก ยื่นใน e-WorkPermit ได้เลย ไม่ต้องรอบัตร. This applies to eligible workers already authorized to that date, and does not waive other required documents. Never ask visitors to paste their RA code into chat.
+   Sources: https://www.thaigov.go.th/th/news/168593 and https://www.bangkokbiznews.com/news/news-update/1263303.
 3. เลือกช่องทางยื่น — the system has 3 entry points: หน้าคนต่างด้าว (worker files it themself),
    หน้านายจ้าง (employer files it), or หน้า บนจ. (a licensed labor-recruitment agent files it).
 4. ยื่นผ่าน บนจ. → ต้องมีหนังสือมอบอำนาจ 2 ฉบับ: จากนายจ้าง และจากคนงาน.
