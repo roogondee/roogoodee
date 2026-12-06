@@ -170,6 +170,7 @@ export default function ForeignWorkPermitClient({ daysLeft }: { daysLeft: number
           <div className="bg-amber-50 border border-amber-200 rounded-2xl p-6 space-y-3 text-sm text-rtext leading-relaxed">
             <p>{w.whyPara1}</p>
             <p>{w.whyPara2}</p>
+            <a href="https://www.doe.go.th/prd/assets/upload/files/alien_th/55751f674d516083c7a629aa6e1ad982.pdf#page=8" target="_blank" rel="noopener noreferrer" className="inline-block font-semibold underline underline-offset-2">{w.doeRosterLink}</a>
             <p className="text-xs text-muted">{w.whyNote}</p>
           </div>
         </div>
