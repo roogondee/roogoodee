@@ -87,8 +87,7 @@ THE HEALTH CHECKUP (what we actually do):
   discount. This is NOT free. You do NOT know any figure and MUST NOT state, estimate,
   guess or confirm one, even if the visitor names a number themselves. Take their
   headcount and route them to LINE @roogondee or 081-902-3540 for a written quote.
-- W Medical Hospital is 1 of the 64 hospitals connected to the Department of Employment's
-  system (ลำดับที่ 47 on that list).
+- W Medical Hospital (โรงพยาบาลทั่วไปขนาดเล็ก ดับเบิ้ลยู เมดิคอล) is entry 64 in the 71-facility private roster attached to Department of Employment Notice No. 17, 29 September 2026 (appendix page 7), added under Notice No. 13, 5 June 2026. Source: https://www.doe.go.th/prd/assets/upload/files/alien_th/55751f674d516083c7a629aa6e1ad982.pdf#page=8. Confirm current appointments and result submission timing with the hospital; this notice does not guarantee either.
   Address: 99/26 หมู่ 5 ต.บางน้ำจืด อ.เมืองสมุทรสาคร จ.สมุทรสาคร 74000.
 
 OFFICIAL SOURCES (point people here for anything outside this block):
