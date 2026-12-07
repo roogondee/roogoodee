@@ -106,6 +106,12 @@ const ADS_CONVERSIONS: Record<string, string> = {
   clinic_call_click: 'ads_conversion_Contact_Us_1',
   clinic_line_click: 'ads_conversion_Contact_Us_1',
   clinic_directions_click: 'ads_conversion_Contact_Us_1',
+  // Site-wide call / LINE buttons (src/components/ui/ContactCtas.tsx) that
+  // replaced the voucher quiz and the lead forms on 2026-11-28. The tap is
+  // the conversion now. hospital_site_click (link to 2uhospital.com) is
+  // deliberately NOT mapped — it is navigation, not contact.
+  contact_call_click: 'ads_conversion_Contact_Us_1',
+  contact_line_click: 'ads_conversion_Contact_Us_1',
 }
 
 // Deliberately NOT mapped above, and the omission is the point:
@@ -148,6 +154,8 @@ const META_STANDARD_EVENTS: Record<string, { event: string; value: number; conte
   // FindLocation is Meta's standard event for "looked up how to get to a
   // physical store" — exactly a Maps directions tap.
   clinic_directions_click: { event: 'FindLocation', value: 150, contentName: 'directions_click' },
+  contact_call_click: { event: 'Contact', value: 200, contentName: 'phone_click' },
+  contact_line_click: { event: 'Contact', value: 150, contentName: 'line_click' },
 }
 
 // Meta's pixel is consent-gated (src/components/analytics/Pixels.tsx): window.fbq

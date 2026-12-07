@@ -1,10 +1,11 @@
 'use client'
+import { ContactCard } from '@/components/ui/ContactCtas'
+import { trackCallClick, trackLineClick } from '@/components/ui/MouLeadForm'
 import { Suspense } from 'react'
 import { useTranslation } from '@/lib/i18n/context'
 import th from '@/lib/i18n/locales/th'
 import NavBar from '@/components/ui/NavBar'
 import FooterMinimal from '@/components/ui/FooterMinimal'
-import MouLeadForm, { trackCallClick, trackLineClick } from '@/components/ui/MouLeadForm'
 import MouChat from '@/components/ui/MouChat'
 
 const PHONE_TEL = 'tel:0819023540'
@@ -60,7 +61,7 @@ export default function ForeignMouClient() {
     <main className="min-h-screen bg-cream pb-20 md:pb-0">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(pageJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
-      <NavBar ctaHref="#lead-form" ctaLabel={m.ctaForm} />
+      <NavBar />
 
       {/* Hero */}
       <section className="min-h-[70vh] flex items-center pt-20 pb-10 px-6 md:px-20 bg-gradient-to-br from-amber-50 via-cream to-cream">
@@ -197,7 +198,7 @@ export default function ForeignMouClient() {
         <div className="max-w-xl mx-auto">
           {/* Suspense scoped to the form so useSearchParams doesn't bail the whole page out of prerendering */}
           <Suspense fallback={<div className="bg-white rounded-3xl p-10 shadow-xl text-center text-muted text-sm">...</div>}>
-            <MouLeadForm />
+            <ContactCard placement="mou_form" service="foreign" />
           </Suspense>
         </div>
       </section>

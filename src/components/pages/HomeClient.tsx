@@ -1,4 +1,5 @@
 'use client'
+import ContactCtas from '@/components/ui/ContactCtas'
 import Link from 'next/link'
 import Image from 'next/image'
 import { useTranslation } from '@/lib/i18n/context'
@@ -379,9 +380,7 @@ export default function HomeClient({ posts, news, workPermitDaysLeft = null }: {
             {t.home.ctaTitle1}<br/>{t.home.ctaTitle2}<em className="text-mint">{t.home.ctaTitle3}</em>
           </h2>
           <p className="text-muted text-base md:text-lg leading-relaxed mb-8 md:mb-10">{t.home.ctaDesc}</p>
-          <Link href="/contact" className="inline-flex items-center gap-2 bg-forest text-white px-8 md:px-10 py-3.5 md:py-4 rounded-full text-sm md:text-base font-semibold hover:bg-sage transition-all hover:-translate-y-0.5 shadow-lg">
-            {t.home.ctaFormButton}
-          </Link>
+          <ContactCtas placement="home_cta" showHospital className="max-w-md" />
         </div>
         <div className="bg-gradient-to-br from-forest to-sage rounded-3xl p-8 md:p-12 text-white text-center relative overflow-hidden">
           <div className="absolute top-0 right-0 w-40 h-40 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/2"></div>
@@ -389,9 +388,7 @@ export default function HomeClient({ posts, news, workPermitDaysLeft = null }: {
           <h3 className="font-display text-2xl md:text-3xl mb-2">{t.home.ctaLineTitle}</h3>
           <p className="text-white/70 text-sm mb-5 md:mb-6">{t.home.ctaLineDesc}</p>
           <div className="bg-white/15 border border-white/20 rounded-xl px-6 py-4 text-2xl font-bold tracking-wide mb-5 md:mb-6">@roogondee</div>
-          <a href="https://line.me/ti/p/@roogondee" target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 bg-[#06C755] text-white px-8 py-3.5 rounded-full font-bold hover:bg-[#00B04B] transition-all w-full">
-            💬 {t.common.addLineFriend}
-          </a>
+          <ContactCtas placement="home_line_box" variant="stack" dark />
         </div>
       </section>
 
@@ -414,52 +411,52 @@ const VOUCHER_STRINGS: Record<VoucherLocale, {
   th: {
     badge: '🎁 แจกฟรี • จำกัด 50 สิทธิ์ / service / เดือน',
     heroLine1: 'รับ', heroLine2: 'Lab Test ฟรี', heroSub: 'ที่ โรงพยาบาลพันธมิตร',
-    ctaLine: 'ตอบคำถามคัดกรอง 2 นาที รับ voucher ทันที พร้อมปรึกษาแพทย์ที่โรงพยาบาลสมุทรสาคร',
-    trustFree: 'ฟรี ไม่มีค่าใช้จ่าย', trustExpiry: 'Voucher หมดอายุ 14 วัน', trustPrivate: 'ผลตรวจส่วนตัว', trustFast: 'พบแพทย์ 15 นาที',
+    ctaLine: 'ไม่ต้องกรอกฟอร์ม ไม่ต้องทำแบบทดสอบ กดแอดไลน์หรือโทร คุยกับทีมได้เลย แล้วนัดพบแพทย์ที่โรงพยาบาลสมุทรสาคร',
+    trustFree: 'ฟรี ไม่มีค่าใช้จ่าย', trustExpiry: 'ไม่ต้องกรอกฟอร์ม', trustPrivate: 'ผลตรวจส่วนตัว', trustFast: 'พบแพทย์ 15 นาที',
   },
   en: {
     badge: '🎁 Free • limited to 50 slots / service / month',
     heroLine1: 'Get a', heroLine2: 'Free Lab Test', heroSub: 'at our partner hospital',
-    ctaLine: 'Answer a 2-minute screening quiz, get your voucher instantly, and see a doctor at our Samut Sakhon hospital.',
-    trustFree: 'Completely free', trustExpiry: 'Voucher valid 14 days', trustPrivate: 'Results kept private', trustFast: 'See a doctor in 15 min',
+    ctaLine: 'No forms, no quiz. Add LINE or call to talk to our team, then see a doctor at our Samut Sakhon hospital.',
+    trustFree: 'Completely free', trustExpiry: 'No forms to fill in', trustPrivate: 'Results kept private', trustFast: 'See a doctor in 15 min',
   },
   my: {
     badge: '🎁 အခမဲ့ ဝန်ဆောင်မှု • တစ်လလျှင် ဝန်ဆောင်မှုတစ်ခုစီ 50 ယောက်သာ',
     heroLine1: 'မိတ်ဖက်ဆေးရုံတွင်', heroLine2: 'Lab Test အခမဲ့', heroSub: 'ရယူလိုက်ပါ',
-    ctaLine: '2 မိနစ် ကုစားစစ်ဆေးမှု မေးခွန်းများ ဖြေပါ ဘောက်ချာ ချက်ချင်းရယူပြီး သမုဒ်ဆာခွန်ဆေးရုံတွင် ဆရာဝန်နှင့် တိုင်ပင်ပါ',
-    trustFree: 'လုံးဝ အခမဲ့', trustExpiry: 'ဘောက်ချာ ရက် 14 အတွင်း သက်တမ်းရှိသည်', trustPrivate: 'ရလဒ် လျှို့ဝှက်ထားသည်', trustFast: 'မိနစ် 15 အတွင်း ဆရာဝန်နှင့် တွေ့ရသည်',
+    ctaLine: 'ဖောင်ဖြည့်ရန် မလို၊ မေးခွန်းဖြေရန် မလို။ LINE ထည့်ပါ သို့မဟုတ် ဖုန်းဆက်ပြီး ကျွန်ုပ်တို့အဖွဲ့နှင့် စကားပြောပါ၊ ထို့နောက် သမုဒ်ဆာခွန်ဆေးရုံတွင် ဆရာဝန်နှင့် တွေ့ပါ',
+    trustFree: 'လုံးဝ အခမဲ့', trustExpiry: 'ဖောင်ဖြည့်ရန် မလို', trustPrivate: 'ရလဒ် လျှို့ဝှက်ထားသည်', trustFast: 'မိနစ် 15 အတွင်း ဆရာဝန်နှင့် တွေ့ရသည်',
   },
 }
 
 const VOUCHER_OFFERS: Record<VoucherLocale, Array<{ emoji: string; tag: string; title: string; value: string; price: string; desc: string; href: string; accent: string; quizCta: string }>> = {
   th: [
-    { emoji: '💉', tag: 'GLP-1', title: 'ตรวจเบาหวานฟรี', value: 'FBS + HbA1c', price: 'มูลค่า 500฿', desc: 'ประเมินก่อนเริ่ม GLP-1', href: '/quiz/glp1', accent: 'from-emerald-400 to-emerald-600', quizCta: 'ทำ quiz 2 นาที' },
-    { emoji: '🫘', tag: 'CKD', title: 'ตรวจโรคไตฟรี', value: 'Urine Protein', price: 'มูลค่า 200฿', desc: 'สัญญาณเริ่มต้นของโรคไต', href: '/quiz/ckd', accent: 'from-blue-400 to-blue-600', quizCta: 'ทำ quiz 2 นาที' },
-    { emoji: '🔴', tag: 'STD / PrEP', title: 'ตรวจ HIV ฟรี', value: 'HIV + Syphilis', price: 'มูลค่า 800฿', desc: 'ส่วนตัว ไม่ตัดสิน', href: '/quiz/std', accent: 'from-rose-400 to-rose-600', quizCta: 'ทำ quiz 2 นาที' },
-    { emoji: '🧔', tag: "Men's Health 40+", title: 'ปรึกษาแพทย์ฟรี', value: 'ตรวจประเมินสุขภาพชาย', price: 'มูลค่า 1,500฿', desc: 'พลังงาน อารมณ์ ฮอร์โมน', href: '/quiz/mens', accent: 'from-slate-500 to-indigo-700', quizCta: 'ทำ quiz 2 นาที' },
-    { emoji: '🌸', tag: "Women's Health", title: 'ปรึกษาสูตินรีแพทย์ฟรี', value: 'ตรวจประเมินเบื้องต้น', price: 'ฟรี ไม่มีค่าใช้จ่าย', desc: 'HPV/Pap • ตกขาว • วัยทอง', href: '/quiz/women', accent: 'from-pink-400 to-rose-500', quizCta: 'ทำ quiz 2 นาที' },
-    { emoji: '🧠', tag: 'Mind', title: 'ปรึกษานักจิตวิทยาฟรี', value: 'Telehealth 30 นาที', price: 'ฟรี ไม่มีค่าใช้จ่าย', desc: 'เครียด นอนไม่หลับ ความสัมพันธ์', href: '/quiz/mind', accent: 'from-violet-400 to-violet-600', quizCta: 'ทำ quiz 2 นาที' },
+    { emoji: '💉', tag: 'GLP-1', title: 'ตรวจเบาหวานฟรี', value: 'FBS + HbA1c', price: 'มูลค่า 500฿', desc: 'ประเมินก่อนเริ่ม GLP-1', href: '/glp1', accent: 'from-emerald-400 to-emerald-600', quizCta: 'ดูรายละเอียด' },
+    { emoji: '🫘', tag: 'CKD', title: 'ตรวจโรคไตฟรี', value: 'Urine Protein', price: 'มูลค่า 200฿', desc: 'สัญญาณเริ่มต้นของโรคไต', href: '/ckd', accent: 'from-blue-400 to-blue-600', quizCta: 'ดูรายละเอียด' },
+    { emoji: '🔴', tag: 'STD / PrEP', title: 'ตรวจ HIV ฟรี', value: 'HIV + Syphilis', price: 'มูลค่า 800฿', desc: 'ส่วนตัว ไม่ตัดสิน', href: '/std', accent: 'from-rose-400 to-rose-600', quizCta: 'ดูรายละเอียด' },
+    { emoji: '🧔', tag: "Men's Health 40+", title: 'ปรึกษาแพทย์ฟรี', value: 'ตรวจประเมินสุขภาพชาย', price: 'มูลค่า 1,500฿', desc: 'พลังงาน อารมณ์ ฮอร์โมน', href: '/mens', accent: 'from-slate-500 to-indigo-700', quizCta: 'ดูรายละเอียด' },
+    { emoji: '🌸', tag: "Women's Health", title: 'ปรึกษาสูตินรีแพทย์ฟรี', value: 'ตรวจประเมินเบื้องต้น', price: 'ฟรี ไม่มีค่าใช้จ่าย', desc: 'HPV/Pap • ตกขาว • วัยทอง', href: '/women', accent: 'from-pink-400 to-rose-500', quizCta: 'ดูรายละเอียด' },
+    { emoji: '🧠', tag: 'Mind', title: 'ปรึกษานักจิตวิทยาฟรี', value: 'Telehealth 30 นาที', price: 'ฟรี ไม่มีค่าใช้จ่าย', desc: 'เครียด นอนไม่หลับ ความสัมพันธ์', href: '/mind', accent: 'from-violet-400 to-violet-600', quizCta: 'ดูรายละเอียด' },
     // The only offer here that is NOT a free test — the price line has to
     // say so plainly, because the section headline promises a free lab test.
-    { emoji: '🧬', tag: 'DNA', title: 'ปรึกษาตรวจ DNA ฟรี', value: 'พิสูจน์บิดา-บุตร', price: 'ปรึกษาฟรี • ค่าตรวจแยกต่างหาก', desc: 'จดรับรองบุตร • คดีความ • ความสบายใจ', href: '/quiz/dna', accent: 'from-sky-400 to-blue-600', quizCta: 'ทำ quiz 2 นาที' },
+    { emoji: '🧬', tag: 'DNA', title: 'ปรึกษาตรวจ DNA ฟรี', value: 'พิสูจน์บิดา-บุตร', price: 'ปรึกษาฟรี • ค่าตรวจแยกต่างหาก', desc: 'จดรับรองบุตร • คดีความ • ความสบายใจ', href: '/dna', accent: 'from-sky-400 to-blue-600', quizCta: 'ดูรายละเอียด' },
   ],
   en: [
-    { emoji: '💉', tag: 'GLP-1', title: 'Free Diabetes Screening', value: 'FBS + HbA1c', price: 'Worth 500฿', desc: 'Assessment before starting GLP-1', href: '/quiz/glp1', accent: 'from-emerald-400 to-emerald-600', quizCta: 'Take the 2-min quiz' },
-    { emoji: '🫘', tag: 'CKD', title: 'Free Kidney Screening', value: 'Urine Protein', price: 'Worth 200฿', desc: 'Catch early signs of kidney disease', href: '/quiz/ckd', accent: 'from-blue-400 to-blue-600', quizCta: 'Take the 2-min quiz' },
-    { emoji: '🔴', tag: 'STD / PrEP', title: 'Free HIV Test', value: 'HIV + Syphilis', price: 'Worth 800฿', desc: 'Private, judgement-free', href: '/quiz/std', accent: 'from-rose-400 to-rose-600', quizCta: 'Take the 2-min quiz' },
-    { emoji: '🧔', tag: "Men's Health 40+", title: 'Free Doctor Consult', value: "Men's health assessment", price: 'Worth 1,500฿', desc: 'Energy, mood, hormones', href: '/quiz/mens', accent: 'from-slate-500 to-indigo-700', quizCta: 'Take the 2-min quiz' },
-    { emoji: '🌸', tag: "Women's Health", title: 'Free OB-GYN Consult', value: 'Initial assessment', price: 'No cost', desc: 'HPV/Pap, discharge, menopause', href: '/quiz/women', accent: 'from-pink-400 to-rose-500', quizCta: 'Take the 2-min quiz' },
-    { emoji: '🧠', tag: 'Mind', title: 'Free Psychologist Session', value: '30-min telehealth', price: 'No cost', desc: 'Stress, sleep, relationships', href: '/quiz/mind', accent: 'from-violet-400 to-violet-600', quizCta: 'Take the 2-min quiz' },
-    { emoji: '🧬', tag: 'DNA', title: 'Free Paternity Test Consult', value: 'Paternity / family DNA', price: 'Consult free — test priced separately', desc: 'Legitimation • court • peace of mind', href: '/quiz/dna', accent: 'from-sky-400 to-blue-600', quizCta: 'Take the 2-min quiz' },
+    { emoji: '💉', tag: 'GLP-1', title: 'Free Diabetes Screening', value: 'FBS + HbA1c', price: 'Worth 500฿', desc: 'Assessment before starting GLP-1', href: '/glp1', accent: 'from-emerald-400 to-emerald-600', quizCta: 'See details' },
+    { emoji: '🫘', tag: 'CKD', title: 'Free Kidney Screening', value: 'Urine Protein', price: 'Worth 200฿', desc: 'Catch early signs of kidney disease', href: '/ckd', accent: 'from-blue-400 to-blue-600', quizCta: 'See details' },
+    { emoji: '🔴', tag: 'STD / PrEP', title: 'Free HIV Test', value: 'HIV + Syphilis', price: 'Worth 800฿', desc: 'Private, judgement-free', href: '/std', accent: 'from-rose-400 to-rose-600', quizCta: 'See details' },
+    { emoji: '🧔', tag: "Men's Health 40+", title: 'Free Doctor Consult', value: "Men's health assessment", price: 'Worth 1,500฿', desc: 'Energy, mood, hormones', href: '/mens', accent: 'from-slate-500 to-indigo-700', quizCta: 'See details' },
+    { emoji: '🌸', tag: "Women's Health", title: 'Free OB-GYN Consult', value: 'Initial assessment', price: 'No cost', desc: 'HPV/Pap, discharge, menopause', href: '/women', accent: 'from-pink-400 to-rose-500', quizCta: 'See details' },
+    { emoji: '🧠', tag: 'Mind', title: 'Free Psychologist Session', value: '30-min telehealth', price: 'No cost', desc: 'Stress, sleep, relationships', href: '/mind', accent: 'from-violet-400 to-violet-600', quizCta: 'See details' },
+    { emoji: '🧬', tag: 'DNA', title: 'Free Paternity Test Consult', value: 'Paternity / family DNA', price: 'Consult free — test priced separately', desc: 'Legitimation • court • peace of mind', href: '/dna', accent: 'from-sky-400 to-blue-600', quizCta: 'See details' },
   ],
   my: [
-    { emoji: '💉', tag: 'GLP-1', title: 'ဆီးချို အခမဲ့ စစ်ဆေးခြင်း', value: 'FBS + HbA1c', price: 'တန်ဖိုး ฿500', desc: 'GLP-1 မစတင်မီ အကဲဖြတ်ခြင်း', href: '/quiz/glp1', accent: 'from-emerald-400 to-emerald-600', quizCta: '2 မိနစ် quiz လုပ်ရန်' },
-    { emoji: '🫘', tag: 'CKD', value: 'Urine Protein', title: 'ကျောက်ကပ် အခမဲ့ စစ်ဆေးခြင်း', price: 'တန်ဖိုး ฿200', desc: 'ကျောက်ကပ်ရောဂါ အစောပိုင်း လက္ခဏာ', href: '/quiz/ckd', accent: 'from-blue-400 to-blue-600', quizCta: '2 မိနစ် quiz လုပ်ရန်' },
-    { emoji: '🔴', tag: 'STD / PrEP', title: 'HIV အခမဲ့ စစ်ဆေးခြင်း', value: 'HIV + Syphilis', price: 'တန်ဖိုး ฿800', desc: 'လျှို့ဝှက်၊ အဆုံးဖြတ်မခံရ', href: '/quiz/std', accent: 'from-rose-400 to-rose-600', quizCta: '2 မိနစ် quiz လုပ်ရန်' },
-    { emoji: '🧔', tag: "Men's Health 40+", title: 'ဆရာဝန်နှင့် အခမဲ့ တိုင်ပင်ခြင်း', value: 'အမျိုးသား ကျန်းမာရေး အကဲဖြတ်ခြင်း', price: 'တန်ဖိုး ฿1,500', desc: 'ခွန်အား၊ စိတ်ခံစားချက်၊ ဟော်မုန်း', href: '/quiz/mens', accent: 'from-slate-500 to-indigo-700', quizCta: '2 မိနစ် quiz လုပ်ရန်' },
-    { emoji: '🌸', tag: "Women's Health", title: 'သားဖွားမီးယပ်ဆရာဝန်နှင့် အခမဲ့ တိုင်ပင်ခြင်း', value: 'အခြေခံ အကဲဖြတ်ခြင်း', price: 'အခမဲ့ ကုန်ကျစရိတ်မရှိ', desc: 'HPV/Pap • အဖြူဆင်း • သွေးဆုံးချိန်', href: '/quiz/women', accent: 'from-pink-400 to-rose-500', quizCta: '2 မိနစ် quiz လုပ်ရန်' },
-    { emoji: '🧠', tag: 'Mind', title: 'စိတ်ပညာရှင်နှင့် အခမဲ့ တိုင်ပင်ခြင်း', value: 'Telehealth မိနစ် 30', price: 'အခမဲ့ ကုန်ကျစရိတ်မရှိ', desc: 'စိတ်ဖိစီးမှု၊ အိပ်မပျော်ခြင်း၊ ဆက်ဆံရေး', href: '/quiz/mind', accent: 'from-violet-400 to-violet-600', quizCta: '2 မိနစ် quiz လုပ်ရန်' },
-    { emoji: '🧬', tag: 'DNA', title: 'DNA စစ်ဆေးခြင်း အခမဲ့ တိုင်ပင်ခြင်း', value: 'ဖခင်-သားသမီး / မိသားစု DNA', price: 'တိုင်ပင်ခြင်း အခမဲ့ • စစ်ဆေးခ သီးခြား', desc: 'သားသမီး အသိအမှတ်ပြု • တရားရေး • စိတ်ချမ်းသာမှု', href: '/quiz/dna', accent: 'from-sky-400 to-blue-600', quizCta: '2 မိနစ် quiz လုပ်ရန်' },
+    { emoji: '💉', tag: 'GLP-1', title: 'ဆီးချို အခမဲ့ စစ်ဆေးခြင်း', value: 'FBS + HbA1c', price: 'တန်ဖိုး ฿500', desc: 'GLP-1 မစတင်မီ အကဲဖြတ်ခြင်း', href: '/glp1', accent: 'from-emerald-400 to-emerald-600', quizCta: 'အသေးစိတ် ကြည့်ရန်' },
+    { emoji: '🫘', tag: 'CKD', value: 'Urine Protein', title: 'ကျောက်ကပ် အခမဲ့ စစ်ဆေးခြင်း', price: 'တန်ဖိုး ฿200', desc: 'ကျောက်ကပ်ရောဂါ အစောပိုင်း လက္ခဏာ', href: '/ckd', accent: 'from-blue-400 to-blue-600', quizCta: 'အသေးစိတ် ကြည့်ရန်' },
+    { emoji: '🔴', tag: 'STD / PrEP', title: 'HIV အခမဲ့ စစ်ဆေးခြင်း', value: 'HIV + Syphilis', price: 'တန်ဖိုး ฿800', desc: 'လျှို့ဝှက်၊ အဆုံးဖြတ်မခံရ', href: '/std', accent: 'from-rose-400 to-rose-600', quizCta: 'အသေးစိတ် ကြည့်ရန်' },
+    { emoji: '🧔', tag: "Men's Health 40+", title: 'ဆရာဝန်နှင့် အခမဲ့ တိုင်ပင်ခြင်း', value: 'အမျိုးသား ကျန်းမာရေး အကဲဖြတ်ခြင်း', price: 'တန်ဖိုး ฿1,500', desc: 'ခွန်အား၊ စိတ်ခံစားချက်၊ ဟော်မုန်း', href: '/mens', accent: 'from-slate-500 to-indigo-700', quizCta: 'အသေးစိတ် ကြည့်ရန်' },
+    { emoji: '🌸', tag: "Women's Health", title: 'သားဖွားမီးယပ်ဆရာဝန်နှင့် အခမဲ့ တိုင်ပင်ခြင်း', value: 'အခြေခံ အကဲဖြတ်ခြင်း', price: 'အခမဲ့ ကုန်ကျစရိတ်မရှိ', desc: 'HPV/Pap • အဖြူဆင်း • သွေးဆုံးချိန်', href: '/women', accent: 'from-pink-400 to-rose-500', quizCta: 'အသေးစိတ် ကြည့်ရန်' },
+    { emoji: '🧠', tag: 'Mind', title: 'စိတ်ပညာရှင်နှင့် အခမဲ့ တိုင်ပင်ခြင်း', value: 'Telehealth မိနစ် 30', price: 'အခမဲ့ ကုန်ကျစရိတ်မရှိ', desc: 'စိတ်ဖိစီးမှု၊ အိပ်မပျော်ခြင်း၊ ဆက်ဆံရေး', href: '/mind', accent: 'from-violet-400 to-violet-600', quizCta: 'အသေးစိတ် ကြည့်ရန်' },
+    { emoji: '🧬', tag: 'DNA', title: 'DNA စစ်ဆေးခြင်း အခမဲ့ တိုင်ပင်ခြင်း', value: 'ဖခင်-သားသမီး / မိသားစု DNA', price: 'တိုင်ပင်ခြင်း အခမဲ့ • စစ်ဆေးခ သီးခြား', desc: 'သားသမီး အသိအမှတ်ပြု • တရားရေး • စိတ်ချမ်းသာမှု', href: '/dna', accent: 'from-sky-400 to-blue-600', quizCta: 'အသေးစိတ် ကြည့်ရန်' },
   ],
 }
 
@@ -490,6 +487,8 @@ function VoucherHero({ locale, compact = false }: { locale: string; compact?: bo
         <p className="text-base md:text-xl text-white/80 leading-relaxed mb-8 md:mb-10 max-w-2xl">
           {s.ctaLine}
         </p>
+
+        <ContactCtas placement="home_hero" dark showHospital className="max-w-xl mb-10 md:mb-12" />
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5 mb-8 md:mb-10">
           {OFFERS.map(o => (

@@ -5,10 +5,9 @@ import { useTranslation } from '@/lib/i18n/context'
 import { track, trackWorkPermitLineClick } from '@/lib/analytics/track'
 import { isWorkPermitWindowOpen } from '@/lib/workpermit/deadline'
 
-// Paths where a LINE tap is a work-permit campaign contact, so it should count
-// as one. Everything else fires a generic event that is deliberately NOT in
-// ADS_CONVERSIONS — a LINE tap from the blog is not a campaign conversion and
-// must not be attributed to one.
+// Paths where a LINE tap is a work-permit campaign contact. Everything else
+// fires contact_line_click (placement "float") — the owner asked on
+// 2026-11-28 for every LINE tap to count as a conversion.
 const WORKPERMIT_PATHS = ['/', '/foreign/workpermit']
 
 export default function LINEFloat() {
@@ -22,11 +21,6 @@ export default function LINEFloat() {
     const timer = setTimeout(() => setShow(true), 800)
     return () => clearTimeout(timer)
   }, [])
-
-  // Hide on quiz pages so the floating button can't overlap the form's
-  // "ถัดไป" / "รับ Voucher" CTA on mobile. The quiz success screen has its
-  // own LINE add-friend button.
-  if (pathname?.startsWith('/quiz/')) return null
 
   // Both work-permit surfaces pin their own call/LINE bar to the bottom of the
   // viewport, and this button sits right on top of it — two LINE buttons in the
@@ -54,7 +48,11 @@ export default function LINEFloat() {
     if (pathname && WORKPERMIT_PATHS.includes(pathname)) {
       trackWorkPermitLineClick('float')
     } else {
+      // Since 2026-11-28 every call / LINE tap counts as a contact
+      // conversion (see ContactCtas.tsx); line_float_click is kept for GA4
+      // reports built on it.
       track('line_float_click', { position: 'float', path: pathname })
+      track('contact_line_click', { placement: 'float' })
     }
   }
 

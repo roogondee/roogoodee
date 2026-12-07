@@ -8,7 +8,7 @@
 // the browser bundle.
 
 import type { Service } from '@/types'
-import { liffQuizUrl, LINE_OA_URL } from '@/lib/liff-links'
+import { LINE_OA_URL } from '@/lib/liff-links'
 
 // What each pillar actually gives a walk-in visitor, in the words we are
 // allowed to use. `free` is the offer copy — it must stay accurate, because the
@@ -75,9 +75,9 @@ export const ROUTES: Record<Service | 'general', RouteTarget> = {
   },
 }
 
-export function nextStepUrl(service: Service | 'general'): string {
-  if (service === 'general') return LINE_OA_URL
-  return liffQuizUrl({ service, utm_source: 'advice', utm_medium: 'advice_chat' })
+// LINE for every service since the voucher quiz was retired (2026-11-28).
+export function nextStepUrl(_service: Service | 'general'): string {
+  return LINE_OA_URL
 }
 
 // Every value the `leads.service` column accepts from the advice agent —
