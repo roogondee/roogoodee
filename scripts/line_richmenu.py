@@ -198,7 +198,7 @@ def build_richmenu_object() -> dict:
         "size": {"width": W, "height": H},
         "selected": True,                      # เปิดเมนูค้างไว้เป็น default ตอนเข้าแชท
         "name": "roogondee-contact-v2",
-        "chatBarText": "เมนู | โทร / ทักแชท",
+        "chatBarText": "โทร / ทักแชท",
         "areas": areas,
     }
 
