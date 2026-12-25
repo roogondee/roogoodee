@@ -4,6 +4,7 @@ import Link from 'next/link'
 import PillarHeroImage from '@/components/ui/PillarHeroImage'
 import { useTranslation } from '@/lib/i18n/context'
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher'
+import { track } from '@/lib/analytics/track'
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -79,7 +80,7 @@ export default function MensClient() {
           </p>
           <div className="flex flex-col sm:flex-row gap-3">
             <ContactCtas placement="hero" service="mens" className="sm:flex-[2]" />
-            <a href="https://line.me/ti/p/@roogondee" target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 border-2 border-indigo-300 text-indigo-700 px-7 py-4 rounded-full text-sm font-semibold hover:bg-indigo-50 transition-all">
+            <a href="https://line.me/ti/p/@roogondee" target="_blank" rel="noopener noreferrer" onClick={() => track('contact_line_click', { placement: 'hero_line', service: 'mens' })} className="flex items-center justify-center gap-2 border-2 border-indigo-300 text-indigo-700 px-7 py-4 rounded-full text-sm font-semibold hover:bg-indigo-50 transition-all">
               {t.mens.ctaLine}
             </a>
           </div>
