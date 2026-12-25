@@ -2,14 +2,14 @@
 import Link from 'next/link'
 import PillarHeroImage from '@/components/ui/PillarHeroImage'
 import { useTranslation } from '@/lib/i18n/context'
-import { track, trackPillarContact } from '@/lib/analytics/track'
+import { track } from '@/lib/analytics/track'
 import NavBar from '@/components/ui/NavBar'
 import FooterMinimal from '@/components/ui/FooterMinimal'
 import CertPromoBanner from '@/components/ui/CertPromoBanner'
 
 const jsonLd = {"@context":"https://schema.org","@type":"MedicalWebPage",name:"ตรวจสุขภาพแรงงานต่างด้าว — รู้ก่อนดี(รู้งี้)",url:"https://roogondee.com/foreign",specialty:"Occupational Medicine"}
 
-export default function ForeignClient() {
+export default function ForeignClient({ showWorkPermitBanner = false }: { showWorkPermitBanner?: boolean }) {
   const { t } = useTranslation()
   const f = t.foreign
 
@@ -44,9 +44,10 @@ export default function ForeignClient() {
   return (
     <main className="min-h-screen bg-cream">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <NavBar ctaHref="/contact?service=foreign" />
+      <NavBar />
 
-      {/* DEADLINE BANNER — links to the dated campaign page; remove once 11 ธ.ค. 2569 has passed */}
+      {/* DEADLINE BANNER — shown only while the renewal window is open (src/lib/workpermit/deadline.ts) */}
+      {showWorkPermitBanner && (
       <section className="pt-20 md:pt-24 px-6 md:px-20 pb-2">
         <Link href="/foreign/workpermit" className="block max-w-5xl mx-auto bg-red-50 border border-red-200 hover:bg-red-100 transition-colors rounded-2xl px-5 py-4 flex flex-col md:flex-row gap-2 md:items-center">
           <span className="text-2xl">⏰</span>
@@ -56,8 +57,10 @@ export default function ForeignClient() {
           </div>
         </Link>
       </section>
+      )}
 
-      <section className="min-h-[70vh] flex flex-col lg:flex-row items-center justify-center gap-6 lg:gap-14 pb-16 lg:pb-10 relative overflow-hidden pt-6 px-6 md:px-20 bg-gradient-to-br from-amber-50 via-cream to-cream">
+      {/* Without the banner above, the hero itself has to clear the fixed navbar. */}
+      <section className={`min-h-[70vh] flex flex-col lg:flex-row items-center justify-center gap-6 lg:gap-14 pb-16 lg:pb-10 relative overflow-hidden ${showWorkPermitBanner ? 'pt-6' : 'pt-24 md:pt-28'} px-6 md:px-20 bg-gradient-to-br from-amber-50 via-cream to-cream`}>
         <div className="max-w-3xl w-full lg:flex-1 relative z-10">
           <div className="inline-flex items-center gap-2 bg-amber-100 border border-amber-200 text-amber-700 px-4 py-2 rounded-full text-xs font-semibold mb-6">{f.heroTag}</div>
           <h1 className="font-display text-4xl md:text-6xl text-forest leading-tight mb-5">
@@ -66,7 +69,7 @@ export default function ForeignClient() {
           <p className="text-muted text-base md:text-lg leading-relaxed mb-8 max-w-xl whitespace-pre-line">{f.heroDesc}</p>
           <div className="flex flex-col sm:flex-row gap-3">
             <Link href="/contact?service=foreign" className="flex items-center justify-center gap-2 bg-forest text-white px-8 py-4 rounded-full text-sm font-semibold hover:bg-sage transition-all shadow-lg">{f.ctaQuote}</Link>
-            <a href="tel:0819023540" onClick={() => trackPillarContact('foreign', 'call', 'hero')} className="flex items-center justify-center gap-2 border-2 border-amber-300 text-amber-700 px-7 py-4 rounded-full text-sm font-semibold hover:bg-amber-50 transition-all">{f.ctaCall}</a>
+            <a href="tel:0819023540" onClick={() => track('contact_call_click', { placement: 'hero', service: 'foreign' })} className="flex items-center justify-center gap-2 border-2 border-amber-300 text-amber-700 px-7 py-4 rounded-full text-sm font-semibold hover:bg-amber-50 transition-all">{f.ctaCall}</a>
           </div>
           <div className="flex flex-wrap gap-5 mt-8">
             {[['📄', f.trustCert], ['👥', f.trustGroup], ['🌏', f.trustNations]].map(([icon, text]) => (
@@ -182,7 +185,7 @@ export default function ForeignClient() {
           <p className="text-muted mb-8">{f.ctaDesc}</p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Link href="/contact?service=foreign" className="bg-forest text-white px-8 py-4 rounded-full text-sm font-bold hover:bg-sage transition-all shadow-lg">{f.ctaQuoteShort}</Link>
-            <a href="https://line.me/ti/p/@roogondee" target="_blank" rel="noopener noreferrer" onClick={() => trackPillarContact('foreign', 'line', 'final_cta')} className="bg-[#06C755] text-white px-8 py-4 rounded-full text-sm font-bold hover:bg-[#00B04B] transition-all">💬 LINE @roogondee</a>
+            <a href="https://line.me/ti/p/@roogondee" target="_blank" rel="noopener noreferrer" onClick={() => track('contact_line_click', { placement: 'cta', service: 'foreign' })} className="bg-[#06C755] text-white px-8 py-4 rounded-full text-sm font-bold hover:bg-[#00B04B] transition-all">💬 LINE @roogondee</a>
           </div>
         </div>
       </section>

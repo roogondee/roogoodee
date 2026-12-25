@@ -1,13 +1,13 @@
 import { createClient } from '@supabase/supabase-js'
 import Link from 'next/link'
 import Image from 'next/image'
-import { notFound } from 'next/navigation'
+import { notFound, permanentRedirect } from 'next/navigation'
 import type { Metadata } from 'next'
 import ShareButtons from '@/components/ui/ShareButtons'
 import NavBar from '@/components/ui/NavBar'
 import MediaBlock from '@/components/ui/MediaBlock'
-import ArticleQuiz from '@/components/quiz/ArticleQuiz'
 import CertPromoBanner from '@/components/ui/CertPromoBanner'
+import { hospitalUrlFor } from '@/config/moved-to-hospital'
 import { BlogPostCTA, BlogShareLabel, BlogAskMore, BlogRelatedTitle, BlogAssessBefore, BlogBreadcrumb, BlogServiceCTA } from '@/components/ui/BlogLabels'
 
 const supabase = createClient(
@@ -61,20 +61,18 @@ const SERVICE_PAGES: Record<string, string> = {
   std: '/std', glp1: '/glp1', ckd: '/ckd', foreign: '/foreign',
   mens: '/mens', women: '/women', mind: '/mind', dna: '/dna',
 }
-// Verticals without a calculator point at their quiz instead.
+// Only verticals with a calculator get this box (the quiz is retired).
 const SERVICE_TOOLS: Record<string, { href: string; label: string; icon: string }> = {
   std:     { href: '/tools#prep', label: 'ทำ PrEP Risk Quiz', icon: '🔴' },
   glp1:    { href: '/tools#bmi', label: 'คำนวณ BMI & GLP-1', icon: '💉' },
   ckd:     { href: '/tools#egfr', label: 'คำนวณ eGFR (CKD)', icon: '🫘' },
-  foreign: { href: '/contact?service=foreign', label: 'ขอใบเสนอราคา B2B', icon: '📋' },
-  mens:    { href: '/quiz/mens', label: 'ทำแบบประเมินสุขภาพชาย', icon: '🧔' },
-  women:   { href: '/quiz/women', label: 'ทำแบบประเมินสุขภาพเพศหญิง', icon: '🌸' },
-  mind:    { href: '/quiz/mind', label: 'ทำแบบประเมินสุขภาพใจ', icon: '🧠' },
-  dna:     { href: '/quiz/dna', label: 'ประเมินเคส DNA ฟรี', icon: '🧬' },
 }
 
 export default async function BlogPostPage({ params }: { params: { slug: string } }) {
   const slug = decodeURIComponent(params.slug)
+  // Education posts that moved to the hospital site, doctor-reviewed (301).
+  const moved = hospitalUrlFor(slug)
+  if (moved) permanentRedirect(moved)
   const { data: post } = await supabase
     .from('posts')
     .select('*')
@@ -121,7 +119,7 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
     <main className="min-h-screen bg-cream">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
-      <NavBar ctaHref={`/contact?service=${post.service}`} />
+      <NavBar />
 
       <article className="pt-24 md:pt-28 pb-16 md:pb-24 max-w-3xl mx-auto px-6">
         <BlogBreadcrumb service={post.service} />
@@ -158,7 +156,6 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
         <div className="article-body" dangerouslySetInnerHTML={{ __html: post.content || '' }} />
 
         {/* Inline lite quiz — auto-embedded for all articles based on service */}
-        <ArticleQuiz service={post.service} slug={post.slug} articleTitle={post.title} />
 
         <BlogServiceCTA service={post.service} />
 

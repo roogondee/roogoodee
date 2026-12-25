@@ -1,4 +1,4 @@
-import { getSessionUser } from '@/lib/auth'
+import { requireStaffPage } from '@/lib/auth'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { supabaseAdmin } from '@/lib/supabase'
@@ -22,8 +22,7 @@ interface Row {
 }
 
 export default async function WatchlistPage() {
-  const me = await getSessionUser()
-  if (!me) redirect('/admin/login')
+  const me = await requireStaffPage()
 
   const { data } = await supabaseAdmin
     .from('lab_reports')

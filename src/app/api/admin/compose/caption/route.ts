@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getSessionUser } from '@/lib/auth'
+import { getStaffUser } from '@/lib/auth'
 import { generateCaptionFromImage } from '@/lib/anthropic/content-gen'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
 
 export async function POST(req: NextRequest) {
-  const me = await getSessionUser()
+  const me = await getStaffUser()
   if (!me) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
   const body = await req.json() as { imageUrl?: string; service?: string }

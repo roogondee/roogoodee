@@ -1,5 +1,7 @@
 import { supabaseAdmin } from '@/lib/supabase'
 import type { MetadataRoute } from 'next'
+import { hospitalUrlFor } from '@/config/moved-to-hospital'
+import { isWorkPermitWindowOpen } from '@/lib/workpermit/deadline'
 
 export const revalidate = 3600
 
@@ -18,7 +20,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: 'https://roogondee.com/foreign', priority: 0.95, changeFrequency: 'monthly', lastModified: new Date() },
     { url: 'https://roogondee.com/foreign/mou', priority: 0.9, changeFrequency: 'monthly', lastModified: new Date() },
     // /foreign/workpermit and /women were live but absent from the sitemap.
-    { url: 'https://roogondee.com/foreign/workpermit', priority: 0.9, changeFrequency: 'monthly', lastModified: new Date() },
+    // Listed only while the renewal window is open; afterwards the page redirects to /foreign.
+    ...(isWorkPermitWindowOpen()
+      ? [{ url: 'https://roogondee.com/foreign/workpermit', priority: 0.9, changeFrequency: 'monthly' as const, lastModified: new Date() }]
+      : []),
     { url: 'https://roogondee.com/foreign/health-program', priority: 0.9, changeFrequency: 'monthly', lastModified: new Date() },
     { url: 'https://roogondee.com/women', priority: 0.95, changeFrequency: 'monthly', lastModified: new Date() },
     { url: 'https://roogondee.com/mens', priority: 0.95, changeFrequency: 'monthly', lastModified: new Date() },
@@ -33,12 +38,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: 'https://roogondee.com/news', priority: 0.85, changeFrequency: 'daily', lastModified: new Date() },
     { url: 'https://roogondee.com/faq', priority: 0.85, changeFrequency: 'monthly', lastModified: new Date() },
     { url: 'https://roogondee.com/about', priority: 0.8, changeFrequency: 'monthly', lastModified: new Date() },
-    { url: 'https://roogondee.com/en', priority: 0.8, changeFrequency: 'monthly', lastModified: new Date() },
     { url: 'https://roogondee.com/contact', priority: 0.8, changeFrequency: 'monthly' },
     { url: 'https://roogondee.com/privacy', priority: 0.3, changeFrequency: 'yearly' },
   ]
 
-  const postRoutes: MetadataRoute.Sitemap = (posts || []).map((p) => ({
+  // Posts moved to the hospital site redirect there; list only the ones that stay.
+  const postRoutes: MetadataRoute.Sitemap = (posts || []).filter((p) => p.service === 'news' || !hospitalUrlFor(p.slug)).map((p) => ({
     url: `https://roogondee.com/${p.service === 'news' ? 'news' : 'blog'}/${p.slug}`,
     lastModified: p.published_at ? new Date(p.published_at) : new Date(),
     priority: 0.7,

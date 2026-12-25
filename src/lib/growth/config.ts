@@ -11,16 +11,22 @@ import type { Service } from '@/types'
 // Meta CAPI + Google Ads visit conversions. mind and dna are excluded: a
 // psychologist session or a paternity consult reported to an ad platform is
 // exactly the data PDPA treats as sensitive, and neither is bid on anyway.
-// medcert / clinic are the two non-pillar landings whose visitors arrive
+// medcert / clinic / advice are the non-pillar landings whose visitors arrive
 // with a website ref code (src/lib/growth/ref-visits.ts); they are never in
 // NAMED_IN_AD_EVENTS, so their visits reach Meta as a generic "Clinic Visit".
-export const VISIT_CONVERSION_SERVICES: readonly (Service | 'medcert' | 'clinic')[] = [
-  'glp1', 'ckd', 'std', 'mens', 'women', 'foreign', 'medcert', 'clinic',
+export const VISIT_CONVERSION_SERVICES: readonly (Service | 'medcert' | 'clinic' | 'advice')[] = [
+  'glp1', 'ckd', 'std', 'mens', 'women', 'foreign', 'medcert', 'clinic', 'advice',
 ]
 
 // Services whose name may appear in ad-platform custom_data. For the rest a
 // visit is reported as a generic "Clinic Visit" with no pillar attached.
 export const NAMED_IN_AD_EVENTS: readonly Service[] = ['glp1', 'ckd', 'foreign']
+
+// Quiz completions are reported to Meta and TikTok for every pillar (the ad
+// sets optimise on them), but for these three the score tier is left out: an
+// "urgent" mind tier means a self-harm answer, and a risk tier for std or dna
+// is a health inference about a named, hashed-phone person.
+export const AD_SENSITIVE_SERVICES: ReadonlySet<string> = new Set(['std', 'mind', 'dna'])
 
 // Relative weight sent as the visit's value — the face value of the free
 // screening voucher (FBS+HbA1c 500฿), used uniformly so no pillar looks more

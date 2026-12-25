@@ -1,4 +1,4 @@
-import { getSessionUser } from '@/lib/auth'
+import { requireStaffPage } from '@/lib/auth'
 import { redirect, notFound } from 'next/navigation'
 import Link from 'next/link'
 import { supabaseAdmin } from '@/lib/supabase'
@@ -21,8 +21,7 @@ const FLAG_CLS: Record<string, string> = {
 }
 
 export default async function ReportPage({ params }: { params: { patientId: string; reportId: string } }) {
-  const me = await getSessionUser()
-  if (!me) redirect('/admin/login')
+  const me = await requireStaffPage()
 
   const { data: report } = await supabaseAdmin
     .from('lab_reports')

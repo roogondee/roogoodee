@@ -99,7 +99,7 @@ export default function MouChat() {
     setMessages(prev => [
       ...prev,
       { role: 'user', text },
-      { role: 'bot', text: m.chatFallback, actions: ['call', 'line', 'form'] },
+      { role: 'bot', text: m.chatFallback, actions: ['call', 'line'] },
     ])
     setAnswerCount(n => n + 1)
     track('mou_chat_no_match', { service: 'foreign' })
@@ -200,7 +200,9 @@ export default function MouChat() {
 
   const remainingChips = MOU_TOPICS.filter(topic => !asked.includes(topic.id))
   const chips = showAllChips ? remainingChips : remainingChips.slice(0, VISIBLE_CHIPS)
-  const offerLead = !leadOpen && !leadDone && !leadDismissed && answerCount >= LEAD_OFFER_AFTER
+  // Callback form retired 2026-11-28 (call / LINE only); kept off rather than
+  // deleted so the inline form can return without a rewrite.
+  const offerLead = false && !leadOpen && !leadDone && !leadDismissed && answerCount >= LEAD_OFFER_AFTER
 
   return (
     <div className="bg-white rounded-3xl shadow-xl border border-amber-100 flex flex-col overflow-hidden">

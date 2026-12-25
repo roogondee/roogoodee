@@ -320,3 +320,41 @@ export async function notifySaleGroupText(text: string): Promise<boolean> {
   if (!LINE_NOTIFY_GROUP_ID) return false
   return pushLine(LINE_NOTIFY_GROUP_ID, text.slice(0, 5000))
 }
+
+// The hardcoded crisis replies (src/lib/mind/safety.ts) tell the visitor that
+// the team has been alerted. On the anonymous chats nothing was sent, so that
+// sentence was untrue. This is the alert. It carries no message text and no
+// personal data — only which chat and which kind of flag — and the visitor
+// has usually left no contact, which the notice says so nobody waits for one.
+const CRISIS_LABEL: Record<string, string> = {
+  crisis_self: 'ทำร้ายตัวเอง / ไม่อยากมีชีวิตอยู่',
+  crisis_substance: 'ใช้ยาเกินขนาด / สารเสพติด',
+  violence: 'ถูกทำร้าย / ความรุนแรง',
+}
+
+export async function notifyAnonymousChatCrisis(p: {
+  surface: string
+  flag: string
+  sessionId?: string | null
+  // true when the team can answer in the same chat (LINE/Messenger/IG).
+  contactable?: boolean
+}): Promise<boolean> {
+  const lines = [
+    '🚨 แชตบนเว็บ: มีผู้ใช้เปิดเผยภาวะวิกฤต',
+    `ช่องทาง: ${p.surface}`,
+    `ประเภท: ${CRISIS_LABEL[p.flag] || p.flag}`,
+    'ระบบแสดงสายด่วน 1323 / 1669 / 1300 ให้แล้ว (ข้อความอัตโนมัติ ไม่ใช่ AI)',
+    p.contactable
+      ? 'ตอบกลับผู้ใช้ได้ในแชตเดิม — โปรดให้เจ้าหน้าที่เข้าไปดูแลต่อ'
+      : 'ผู้ใช้ไม่ได้ฝากเบอร์ติดต่อ — โทรกลับไม่ได้จนกว่าจะฝากไว้',
+    p.contactable
+      ? 'ดูบทสนทนาในแอป LINE OA / Meta Business Suite'
+      : p.sessionId ? `ดูบทสนทนา: https://roogondee.com/admin/chats/${p.sessionId}` : 'ดูบทสนทนา: https://roogondee.com/admin/chats',
+    'แนวทาง: docs/mind-crisis-sop.md',
+  ]
+  try {
+    return await notifySaleGroupText(lines.join('\n'))
+  } catch {
+    return false
+  }
+}

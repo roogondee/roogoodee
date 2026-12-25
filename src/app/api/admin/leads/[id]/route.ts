@@ -1,6 +1,6 @@
 import { supabaseAdmin } from '@/lib/supabase'
 import { NextRequest, NextResponse } from 'next/server'
-import { getSessionUser, requestIp } from '@/lib/auth'
+import { getStaffUser, requestIp } from '@/lib/auth'
 import { logLeadAccess } from '@/lib/audit'
 import { markLeadVisited } from '@/lib/growth/visit'
 
@@ -13,7 +13,7 @@ export async function PATCH(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
-  const me = await getSessionUser()
+  const me = await getStaffUser()
   if (!me) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   // Sales can only update leads assigned to them

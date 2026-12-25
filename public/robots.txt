@@ -1,7 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://roogondee.com/sitemap.xml
-
-# Disallow admin
-Disallow: /admin

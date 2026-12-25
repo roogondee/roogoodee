@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
-import { getSessionUser } from '@/lib/auth'
+import { getStaffUser } from '@/lib/auth'
 import { newEmployerToken } from '@/lib/growth/employer'
 
 export const runtime = 'nodejs'
@@ -22,7 +22,7 @@ function cleanNames(v: unknown): string[] {
 }
 
 async function managerOr403() {
-  const me = await getSessionUser()
+  const me = await getStaffUser()
   return me && me.role === 'manager' ? me : null
 }
 

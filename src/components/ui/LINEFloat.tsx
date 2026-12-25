@@ -5,10 +5,9 @@ import { useTranslation } from '@/lib/i18n/context'
 import { track, trackWorkPermitLineClick } from '@/lib/analytics/track'
 import { isWorkPermitWindowOpen } from '@/lib/workpermit/deadline'
 
-// Paths where a LINE tap is a work-permit campaign contact, so it should count
-// as one. Everything else fires a generic event that is deliberately NOT in
-// ADS_CONVERSIONS — a LINE tap from the blog is not a campaign conversion and
-// must not be attributed to one.
+// Paths where a LINE tap is a work-permit campaign contact. Everything else
+// fires contact_line_click (placement "float") — the owner asked on
+// 2026-11-28 for every LINE tap to count as a conversion.
 const WORKPERMIT_PATHS = ['/', '/foreign/workpermit']
 
 export default function LINEFloat() {
@@ -22,11 +21,6 @@ export default function LINEFloat() {
     const timer = setTimeout(() => setShow(true), 800)
     return () => clearTimeout(timer)
   }, [])
-
-  // Hide on quiz pages so the floating button can't overlap the form's
-  // "ถัดไป" / "รับ Voucher" CTA on mobile. The quiz success screen has its
-  // own LINE add-friend button.
-  if (pathname?.startsWith('/quiz/')) return null
 
   // Both work-permit surfaces pin their own call/LINE bar to the bottom of the
   // viewport, and this button sits right on top of it — two LINE buttons in the
@@ -42,15 +36,25 @@ export default function LINEFloat() {
   // and its "ปรึกษาฟรี" label is a claim neither page may make.
   if (pathname === '/clinic' || pathname === '/medical-certificate') return null
 
+  // /advice has its own sticky LINE + call bar, whose LINE button pre-fills
+  // the visitor's symptom and AD- ref code; this one covered its call button.
+  if (pathname === '/advice') return null
+
   // This was a bare <a> with no onClick at all: the most visually prominent
   // LINE CTA on the site (it pings and pulses) sat on both paid landing pages
   // sending nothing to GA4, Meta or Google Ads. Every LINE contact it produced
   // was invisible, which is a large part of why the campaign looked unmeasured.
   const onClick = () => {
-    if (pathname && WORKPERMIT_PATHS.includes(pathname)) {
+    // Only while the renewal window is open: after it, a tap on the homepage
+    // float is an ordinary LINE contact, not a work-permit conversion.
+    if (pathname && WORKPERMIT_PATHS.includes(pathname) && isWorkPermitWindowOpen()) {
       trackWorkPermitLineClick('float')
     } else {
+      // Since 2026-11-28 every call / LINE tap counts as a contact
+      // conversion (see ContactCtas.tsx); line_float_click is kept for GA4
+      // reports built on it.
       track('line_float_click', { position: 'float', path: pathname })
+      track('contact_line_click', { placement: 'float' })
     }
   }
 

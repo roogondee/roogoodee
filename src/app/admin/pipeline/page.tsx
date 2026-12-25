@@ -1,4 +1,4 @@
-import { getSessionUser } from '@/lib/auth'
+import { requireStaffPage } from '@/lib/auth'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
 import { supabaseAdmin } from '@/lib/supabase'
@@ -7,8 +7,7 @@ import PipelineBoard, { type PipelineLead } from '@/components/admin/PipelineBoa
 export const revalidate = 0
 
 export default async function PipelinePage() {
-  const me = await getSessionUser()
-  if (!me) redirect('/admin/login')
+  const me = await requireStaffPage()
 
   const { data } = await supabaseAdmin
     .from('leads')

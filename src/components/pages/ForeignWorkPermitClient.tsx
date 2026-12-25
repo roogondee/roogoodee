@@ -1,4 +1,5 @@
 'use client'
+import { ContactCard } from '@/components/ui/ContactCtas'
 import { Suspense } from 'react'
 import { useTranslation } from '@/lib/i18n/context'
 import { isWorkPermitQueueTight } from '@/lib/workpermit/deadline'
@@ -6,7 +7,6 @@ import th from '@/lib/i18n/locales/th'
 import NavBar from '@/components/ui/NavBar'
 import FooterMinimal from '@/components/ui/FooterMinimal'
 import WorkPermitChat from '@/components/ui/WorkPermitChat'
-import WorkPermitLeadForm from '@/components/ui/WorkPermitLeadForm'
 import WorkPermitStickyBar from '@/components/ui/WorkPermitStickyBar'
 import CertPromoBanner from '@/components/ui/CertPromoBanner'
 import { trackWorkPermitCallClick, trackWorkPermitLineClick } from '@/lib/analytics/track'
@@ -170,6 +170,7 @@ export default function ForeignWorkPermitClient({ daysLeft }: { daysLeft: number
           <div className="bg-amber-50 border border-amber-200 rounded-2xl p-6 space-y-3 text-sm text-rtext leading-relaxed">
             <p>{w.whyPara1}</p>
             <p>{w.whyPara2}</p>
+            <a href="https://www.doe.go.th/prd/assets/upload/files/alien_th/55751f674d516083c7a629aa6e1ad982.pdf#page=8" target="_blank" rel="noopener noreferrer" className="inline-block font-semibold underline underline-offset-2">{w.doeRosterLink}</a>
             <p className="text-xs text-muted">{w.whyNote}</p>
           </div>
         </div>
@@ -265,7 +266,7 @@ export default function ForeignWorkPermitClient({ daysLeft }: { daysLeft: number
       <section id="lead-form" className="py-16 md:py-24 px-6 md:px-20 bg-gradient-to-br from-amber-50 via-cream to-cream scroll-mt-20">
         <div className="max-w-xl mx-auto">
           <Suspense fallback={<div className="bg-white rounded-3xl p-10 shadow-xl text-center text-muted text-sm">...</div>}>
-            <WorkPermitLeadForm />
+            <ContactCard placement="workpermit_form" service="foreign" />
           </Suspense>
         </div>
       </section>

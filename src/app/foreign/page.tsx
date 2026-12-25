@@ -1,5 +1,8 @@
 import type { Metadata } from 'next'
 import ForeignClient from '@/components/pages/ForeignClient'
+import { isWorkPermitWindowOpen } from '@/lib/workpermit/deadline'
+
+export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'ตรวจสุขภาพแรงงานต่างด้าว — ใบรับรองแพทย์วันเดียว | รู้ก่อนดี(รู้งี้) สมุทรสาคร',
@@ -14,5 +17,5 @@ export const metadata: Metadata = {
 }
 
 export default function ForeignPage() {
-  return <ForeignClient />
+  return <ForeignClient showWorkPermitBanner={isWorkPermitWindowOpen()} />
 }

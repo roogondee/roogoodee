@@ -4,7 +4,7 @@ import { useSearchParams } from 'next/navigation'
 import { useTranslation } from '@/lib/i18n/context'
 import { track, persistClickId } from '@/lib/analytics/track'
 import { serviceRoute } from '@/lib/advice/routes'
-import AdviceContactCtas from '@/components/ui/AdviceContactCtas'
+import AdviceContactCtas, { setAdviceLineTopic } from '@/components/ui/AdviceContactCtas'
 
 // General-illness advice chat for the /advice Google Ads landing page.
 // Kept as its own component (not a variant of ChatWidget) because the two
@@ -39,6 +39,9 @@ export default function AdviceChat({ className = '' }: { className?: string }) {
   const [suggested, setSuggested] = useState<{ label: string; url: string } | null>(null)
   const [leadCaptured, setLeadCaptured] = useState(false)
   const [showChips, setShowChips] = useState(true)
+  // Tap-to-answer options for the AI's latest question (see
+  // src/lib/advice/quick-replies.ts). Cleared the moment anything is sent.
+  const [quickReplies, setQuickReplies] = useState<string[]>([])
   const scrollRef = useRef<HTMLDivElement>(null)
   const sessionIdRef = useRef<string | null>(null)
   const viewedRef = useRef(false)
@@ -84,10 +87,19 @@ export default function AdviceChat({ className = '' }: { className?: string }) {
     if (el) el.scrollTop = el.scrollHeight
   }, [messages, loading])
 
+  const attributionFromUrl = () => ({
+    utm_source: searchParams?.get('utm_source') || undefined,
+    utm_medium: searchParams?.get('utm_medium') || undefined,
+    utm_campaign: searchParams?.get('utm_campaign') || undefined,
+    gclid: searchParams?.get('gclid') || undefined,
+  })
+
   const send = async (text: string = input.trim()) => {
     if (!text || loading) return
     setInput('')
     setShowChips(false)
+    setQuickReplies([])
+    if (typeof window !== 'undefined') setAdviceLineTopic(text)
 
     const newMessages: Message[] = [...messages, { role: 'user', content: text }]
     setMessages(newMessages)
@@ -95,12 +107,7 @@ export default function AdviceChat({ className = '' }: { className?: string }) {
     track('advice_message')
 
     try {
-      const attribution = {
-        utm_source: searchParams?.get('utm_source') || undefined,
-        utm_medium: searchParams?.get('utm_medium') || undefined,
-        utm_campaign: searchParams?.get('utm_campaign') || undefined,
-        gclid: searchParams?.get('gclid') || undefined,
-      }
+      const attribution = attributionFromUrl()
       const res = await fetch('/api/advice', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -113,6 +120,7 @@ export default function AdviceChat({ className = '' }: { className?: string }) {
       })
       const data = await res.json()
       setMessages(prev => [...prev, { role: 'assistant', content: data.text || a.errorMessage }])
+      setQuickReplies(Array.isArray(data.quickReplies) ? data.quickReplies.slice(0, 4) : [])
 
       if (data.triage === 'emergency' || data.triage === 'urgent') {
         setTriageLevel(data.triage)
@@ -229,6 +237,27 @@ export default function AdviceChat({ className = '' }: { className?: string }) {
           </div>
         )}
 
+        {!loading && quickReplies.length > 0 && (
+          <div>
+            <p className="text-[11px] text-muted mb-1.5">{a.quickReplyHint}</p>
+            <div className="flex flex-wrap gap-2">
+              {quickReplies.map((option, i) => (
+                <button
+                  key={option}
+                  onClick={() => {
+                    // Index only — the option text can describe a symptom.
+                    track('advice_quick_reply', { index: i })
+                    send(option)
+                  }}
+                  className="px-3.5 py-2 bg-white border border-mint/40 rounded-full text-sm text-forest font-medium hover:bg-mint/10 hover:border-mint transition-all"
+                >
+                  {option}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
         {suggested && (
           <div className="bg-mint/5 border border-mint/25 rounded-2xl p-3.5 space-y-2">
             <p className="text-xs text-forest font-semibold">{a.ctaSuggestedLabel} {suggested.label}</p>
@@ -236,7 +265,7 @@ export default function AdviceChat({ className = '' }: { className?: string }) {
               href={suggested.url}
               target="_blank"
               rel="noopener noreferrer"
-              onClick={() => track('advice_cta_click', { service: suggested.label })}
+              onClick={() => { track('advice_cta_click', { service: suggested.label }); track('contact_line_click', { placement: 'advice_suggested' }) }}
               className="flex items-center justify-center gap-2 bg-[#06C755] text-white px-4 py-2.5 rounded-full text-sm font-bold hover:brightness-95 transition-all"
             >
               💬 {a.ctaLineButton}

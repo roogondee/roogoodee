@@ -1,4 +1,5 @@
 import { supabaseAdmin } from '@/lib/supabase'
+import { requireStaffPage } from '@/lib/auth'
 import DeletionRequestRow from '@/components/admin/DeletionRequestRow'
 
 export const revalidate = 0
@@ -10,6 +11,7 @@ function formatDate(iso: string) {
 }
 
 export default async function DeletionRequestsPage() {
+  await requireStaffPage()
   const { data: requests } = await supabaseAdmin
     .from('data_deletion_requests')
     .select('*')
