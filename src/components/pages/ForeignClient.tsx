@@ -44,7 +44,7 @@ export default function ForeignClient({ showWorkPermitBanner = false }: { showWo
   return (
     <main className="min-h-screen bg-cream">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <NavBar ctaHref="/contact?service=foreign" />
+      <NavBar />
 
       {/* DEADLINE BANNER — shown only while the renewal window is open (src/lib/workpermit/deadline.ts) */}
       {showWorkPermitBanner && (
