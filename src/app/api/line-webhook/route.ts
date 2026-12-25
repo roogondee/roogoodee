@@ -291,13 +291,31 @@ async function handleEvent(event: any): Promise<void> {
       return
     }
 
-    // Link userId to the lead (idempotent)
-    await supabaseAdmin
-      .from('leads')
-      .update({ line_user_id: userId })
-      .eq('id', voucher.lead_id)
+    // A voucher already linked to another LINE account stays with that
+    // account. Overwriting it would hand this lead's future pushes (reminders
+    // that carry the patient's name, review requests) to whoever typed the
+    // code, e.g. from a forwarded screenshot. Say nothing about the voucher.
+    const linkedLead = Array.isArray(voucher.lead) ? voucher.lead[0] : voucher.lead
+    const linkedTo: string | null = linkedLead?.line_user_id ?? null
+    if (linkedTo && linkedTo !== userId) {
+      await replyToLine(
+        replyToken,
+        `รหัส ${code} เชื่อมกับบัญชี LINE อื่นไว้แล้วค่ะ\nหากเป็น voucher ของคุณ กรุณาแจ้งทีมงานในแชตนี้หรือโทร 081-902-3540 เพื่อให้เจ้าหน้าที่ตรวจสอบให้ค่ะ`,
+      )
+      return
+    }
 
-    const expires = new Date(voucher.expires_at).toLocaleDateString('th-TH')
+    // Link userId to the lead. The filter repeats the check above so two
+    // accounts sending the same code at once cannot both win.
+    if (!linkedTo) {
+      await supabaseAdmin
+        .from('leads')
+        .update({ line_user_id: userId })
+        .eq('id', voucher.lead_id)
+        .is('line_user_id', null)
+    }
+
+    const expires = new Date(voucher.expires_at).toLocaleDateString('th-TH', { timeZone: 'Asia/Bangkok' })
     const reply = voucher.redeemed_at
       ? `✓ Voucher ${code} ใช้ไปแล้ว\nขอบคุณที่ใช้บริการ 💚`
       : [

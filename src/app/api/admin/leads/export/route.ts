@@ -1,10 +1,10 @@
 import { supabaseAdmin } from '@/lib/supabase'
 import { NextResponse } from 'next/server'
-import { getSessionUser } from '@/lib/auth'
+import { getStaffUser } from '@/lib/auth'
 import { logLeadAccess } from '@/lib/audit'
 
 export async function GET() {
-  const me = await getSessionUser()
+  const me = await getStaffUser()
   if (!me) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   let query = supabaseAdmin.from('leads').select('*').order('created_at', { ascending: false })

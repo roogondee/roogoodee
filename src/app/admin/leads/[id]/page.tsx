@@ -1,7 +1,7 @@
 import { supabaseAdmin } from '@/lib/supabase'
 import { decryptJson, isEncrypted } from '@/lib/encryption'
 import { logLeadAccess } from '@/lib/audit'
-import { getSessionUser } from '@/lib/auth'
+import { requireStaffPage } from '@/lib/auth'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import NoteEditor from '@/components/admin/NoteEditor'
@@ -31,8 +31,7 @@ function fmt(iso: string) {
 }
 
 export default async function LeadDetailPage({ params }: { params: { id: string } }) {
-  const me = await getSessionUser()
-  if (!me) redirect('/admin/login')
+  const me = await requireStaffPage()
 
   const [{ data: lead }, { data: vouchers }, { data: accessLog }] = await Promise.all([
     supabaseAdmin.from('leads').select('*').eq('id', params.id).maybeSingle(),

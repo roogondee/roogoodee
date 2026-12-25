@@ -1,6 +1,7 @@
 import { scrypt, randomBytes, createHmac, timingSafeEqual } from 'crypto'
 import { promisify } from 'util'
 import { cookies } from 'next/headers'
+import { redirect } from 'next/navigation'
 import type { NextRequest } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
 
@@ -107,6 +108,25 @@ export async function getSessionUser(): Promise<SessionUser | null> {
 
 export async function requireSessionUser(): Promise<SessionUser | null> {
   return getSessionUser()
+}
+
+// Session for everything outside the certificate registry. A viewer account
+// belongs to hospital staff and is scoped to reading certificates, so leads,
+// lab results, chats, vouchers and publishing treat it as not signed in.
+// Use this in every /api/admin route that is not under certs/.
+export async function getStaffUser(): Promise<SessionUser | null> {
+  const me = await getSessionUser()
+  return me && me.role !== 'viewer' ? me : null
+}
+
+// Page guard for /admin pages outside the certificate registry. The edge
+// middleware only checks the cookie's signature; this is the check that the
+// account still exists, is not disabled, and is not a viewer.
+export async function requireStaffPage(): Promise<SessionUser> {
+  const me = await getSessionUser()
+  if (!me) redirect('/admin/login')
+  if (me.role === 'viewer') redirect('/admin/certs')
+  return me
 }
 
 export function requestIp(req: NextRequest): string | undefined {

@@ -1,13 +1,12 @@
 import { supabaseAdmin } from '@/lib/supabase'
-import { getSessionUser } from '@/lib/auth'
+import { requireStaffPage } from '@/lib/auth'
 import { redirect } from 'next/navigation'
 import UserManagement from '@/components/admin/UserManagement'
 
 export const revalidate = 0
 
 export default async function UsersPage() {
-  const me = await getSessionUser()
-  if (!me) redirect('/admin/login')
+  const me = await requireStaffPage()
   if (me.role !== 'manager') {
     return (
       <div className="max-w-md mx-auto mt-12 bg-white rounded-xl p-6 border border-gray-100 text-center">

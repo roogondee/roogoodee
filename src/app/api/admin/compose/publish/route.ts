@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
-import { getSessionUser } from '@/lib/auth'
+import { getStaffUser } from '@/lib/auth'
 import { postPhotoToFeed, postPhotoStory } from '@/lib/fb/graph'
 import { generateArticleFromCaption } from '@/lib/anthropic/content-gen'
 import { broadcastFlex, buildFlexFromCompose } from '@/lib/line/broadcast'
@@ -30,7 +30,7 @@ function slugify(headline: string): string {
 }
 
 export async function POST(req: NextRequest) {
-  const me = await getSessionUser()
+  const me = await getStaffUser()
   if (!me) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
   const body = await req.json() as {

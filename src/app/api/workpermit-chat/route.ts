@@ -3,7 +3,7 @@ import Anthropic from '@anthropic-ai/sdk'
 import { supabaseAdmin } from '@/lib/supabase'
 import { anthropic, CHATBOT_MODEL, CHAT_OUTPUT_CONFIG } from '@/lib/chatbot/anthropic'
 import { WORKPERMIT_TOOLS, executeWorkPermitTool } from '@/lib/workpermit/tools'
-import { WORKPERMIT_SYSTEM_PROMPT } from '@/lib/workpermit/prompt'
+import { workPermitSystemPrompt } from '@/lib/workpermit/prompt'
 import { triage } from '@/lib/advice/triage'
 import { checkAdviceRateLimit, clientIpFrom } from '@/lib/advice/rate-limit'
 import type { ToolExecutionContext, LeadAttribution } from '@/lib/agent/tools'
@@ -162,7 +162,7 @@ export async function POST(req: NextRequest) {
           model: CHATBOT_MODEL,
           max_tokens: MAX_TOKENS,
           output_config: CHAT_OUTPUT_CONFIG,
-          system: WORKPERMIT_SYSTEM_PROMPT,
+          system: workPermitSystemPrompt(),
           tools: WORKPERMIT_TOOLS,
           messages,
         })

@@ -1,6 +1,11 @@
 import type { Metadata } from 'next'
 import ForeignWorkPermitClient from '@/components/pages/ForeignWorkPermitClient'
-import { daysUntilWorkPermitDeadline } from '@/lib/workpermit/deadline'
+import { redirect } from 'next/navigation'
+import { daysUntilWorkPermitDeadline, isWorkPermitWindowOpen } from '@/lib/workpermit/deadline'
+
+// Evaluated per request, so the page closes itself at the deadline instead of
+// at the next deploy.
+export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'ต่ออายุใบอนุญาตทำงานแรงงานต่างด้าว 2569 — ตรวจสุขภาพที่ W Medical | รู้ก่อนดี(รู้งี้)',
@@ -15,5 +20,9 @@ export const metadata: Metadata = {
 }
 
 export default function ForeignWorkPermitPage() {
+  // The 2569 renewal window is over: a countdown reading "0 วัน" and a lead
+  // form for a filing that can no longer be made mislead visitors. A temporary
+  // redirect (307) keeps the URL free for the next renewal round.
+  if (!isWorkPermitWindowOpen()) redirect('/foreign')
   return <ForeignWorkPermitClient daysLeft={daysUntilWorkPermitDeadline()} />
 }

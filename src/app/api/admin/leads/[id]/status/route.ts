@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
-import { getSessionUser } from '@/lib/auth'
+import { getStaffUser } from '@/lib/auth'
 import { logLeadAccess, requestIp } from '@/lib/audit'
 import { markLeadVisited } from '@/lib/growth/visit'
 
@@ -10,7 +10,7 @@ const STATUSES = ['new', 'contacted', 'qualified', 'booked', 'visited', 'custome
 
 // PATCH { status } — move a lead along the pipeline (kanban drag/select).
 export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
-  const me = await getSessionUser()
+  const me = await getStaffUser()
   if (!me) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
   const { status } = (await req.json().catch(() => ({}))) as { status?: string }

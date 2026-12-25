@@ -1,3 +1,4 @@
+import { isWorkPermitWindowOpen } from './deadline'
 // System prompt for the Work Permit renewal Q&A bot behind /foreign/workpermit.
 //
 // Different job from src/lib/advice/prompt.ts: that one takes a real medical
@@ -180,3 +181,23 @@ TOOLS:
 ${ROUTING}
 
 ${TONE}`
+
+// The FACTS block describes the renewal window as it was while open. Once it
+// has closed, the page redirects away, but the endpoint can still be reached
+// from a stale tab — and a bot that keeps answering "ยื่นได้ถึง 11 ธ.ค." is
+// stating something false. This overrides the dates above after the deadline.
+const WINDOW_CLOSED = `WINDOW CLOSED — this overrides every date in the FACTS block:
+The application window for this renewal round ended on 11 ธันวาคม 2569. It is no longer possible
+to file under it. Never say or imply the window is still open, never give a number of days left,
+and never urge anyone to hurry before a deadline. If asked about renewing now, say plainly that
+this round has closed, that you cannot say whether or when a new round will be announced, and that
+for a case that missed it they should contact the provincial employment office (สำนักงานจัดหางาน)
+or call สายด่วน 1506 กด 2. The health checkup itself is still available — route those questions to LINE or the
+phone as before.`
+
+export function workPermitSystemPrompt(now: Date = new Date()): string {
+  return isWorkPermitWindowOpen(now)
+    ? WORKPERMIT_SYSTEM_PROMPT
+    : `${WORKPERMIT_SYSTEM_PROMPT}\n\n${WINDOW_CLOSED}`
+}
+

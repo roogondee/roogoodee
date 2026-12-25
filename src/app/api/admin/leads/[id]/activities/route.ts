@@ -1,6 +1,6 @@
 import { supabaseAdmin } from '@/lib/supabase'
 import { NextRequest, NextResponse } from 'next/server'
-import { getSessionUser } from '@/lib/auth'
+import { getStaffUser } from '@/lib/auth'
 import { logLeadAccess } from '@/lib/audit'
 
 const VALID_KINDS = new Set(['call', 'line', 'sms', 'visit', 'note', 'email'])
@@ -21,7 +21,7 @@ async function assertCanAccess(leadId: string, role: string, userId: string | nu
 }
 
 export async function GET(_req: NextRequest, { params }: { params: { id: string } }) {
-  const me = await getSessionUser()
+  const me = await getStaffUser()
   if (!me) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   if (!(await assertCanAccess(params.id, me.role, me.id))) {
@@ -40,7 +40,7 @@ export async function GET(_req: NextRequest, { params }: { params: { id: string 
 }
 
 export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
-  const me = await getSessionUser()
+  const me = await getStaffUser()
   if (!me) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   if (!(await assertCanAccess(params.id, me.role, me.id))) {

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { randomBytes } from 'crypto'
 import { supabaseAdmin } from '@/lib/supabase'
-import { getSessionUser } from '@/lib/auth'
+import { getStaffUser } from '@/lib/auth'
 import { logLeadAccess, requestIp } from '@/lib/audit'
 
 export const runtime = 'nodejs'
@@ -20,7 +20,7 @@ function genCode(len = 8): string {
 // POST /api/admin/lab/{patientId}/claim-code — staff issues a single-use code
 // the patient enters once (after LINE login) to link their LINE id to results.
 export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
-  const me = await getSessionUser()
+  const me = await getStaffUser()
   if (!me) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
   const { data: patient } = await supabaseAdmin
