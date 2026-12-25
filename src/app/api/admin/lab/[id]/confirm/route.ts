@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { randomUUID } from 'crypto'
 import { supabaseAdmin } from '@/lib/supabase'
-import { getSessionUser } from '@/lib/auth'
+import { getStaffUser } from '@/lib/auth'
 import { logLeadAccess, requestIp } from '@/lib/audit'
 import { computeHealthScore } from '@/lib/lab/score'
 import type { LabAnalyte } from '@/lib/lab/types'
@@ -13,7 +13,7 @@ export const runtime = 'nodejs'
 // Optional corrected analytes (human review), then flips status->confirmed,
 // sets the public verify token + reviewer sign-off.
 export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
-  const me = await getSessionUser()
+  const me = await getStaffUser()
   if (!me) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
   const body = await req.json().catch(() => ({}))

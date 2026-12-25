@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
+import { isCronAuthorized } from '@/lib/cron-auth'
 
 const LINE_CHANNEL_ACCESS_TOKEN = process.env.LINE_CHANNEL_ACCESS_TOKEN || ''
 const LINE_NOTIFY_GROUP_ID = process.env.LINE_NOTIFY_GROUP_ID || ''
@@ -9,11 +10,7 @@ const LINE_NOTIFY_GROUP_ID = process.env.LINE_NOTIFY_GROUP_ID || ''
 // Counts three buckets matching /admin/queue: overdue, due-today, stale-untouched.
 
 export async function GET(req: NextRequest) {
-  const auth = req.headers.get('authorization') || ''
-  const vercelCron = req.headers.get('x-vercel-cron')
-  const secret = process.env.CRON_SECRET
-  const isAuthorized = !!vercelCron || (secret && auth === `Bearer ${secret}`)
-  if (!isAuthorized) {
+  if (!isCronAuthorized(req)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 

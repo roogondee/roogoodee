@@ -16,7 +16,13 @@ const IG_VERIFY_TOKEN = process.env.IG_VERIFY_TOKEN || process.env.FB_VERIFY_TOK
 const FB_APP_SECRET = process.env.FB_APP_SECRET || ''
 
 function verifySignature(rawBody: string, signatureHeader: string | null): boolean {
-  if (!FB_APP_SECRET) return true
+  // No secret means nothing can be verified, so nothing is accepted. This
+  // used to return true, which let anyone post forged events (each one a
+  // paid model call, a lead row and a sales-group notice).
+  if (!FB_APP_SECRET) {
+    console.error('ig-webhook: FB_APP_SECRET is not set — rejecting the event')
+    return false
+  }
   if (!signatureHeader || !signatureHeader.startsWith('sha256=')) return false
   const expected = createHmac('sha256', FB_APP_SECRET).update(rawBody).digest('hex')
   const received = signatureHeader.slice('sha256='.length)
@@ -45,7 +51,7 @@ export async function GET(req: NextRequest) {
   const token = searchParams.get('hub.verify_token')
   const challenge = searchParams.get('hub.challenge')
 
-  if (mode === 'subscribe' && token === IG_VERIFY_TOKEN) {
+  if (mode === 'subscribe' && IG_VERIFY_TOKEN && token === IG_VERIFY_TOKEN) {
     return new NextResponse(challenge, { status: 200 })
   }
   return NextResponse.json({ error: 'Forbidden' }, { status: 403 })

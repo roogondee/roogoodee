@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
-import { getSessionUser } from '@/lib/auth'
+import { getStaffUser } from '@/lib/auth'
 import { anthropic, CHATBOT_MODEL, CHAT_OUTPUT_CONFIG } from '@/lib/chatbot/anthropic'
 
 const SERVICE_LABELS: Record<string, string> = {
@@ -38,7 +38,7 @@ async function assertCanAccess(leadId: string, role: string, userId: string | nu
 }
 
 export async function POST(_req: NextRequest, { params }: { params: { id: string } }) {
-  const me = await getSessionUser()
+  const me = await getStaffUser()
   if (!me) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   if (!(await assertCanAccess(params.id, me.role, me.id))) {

@@ -2,21 +2,16 @@ import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
 import { sendVoucherToUser } from '@/lib/email'
 import { notifyLeadToSale, pushVoucherToUser } from '@/lib/line-notify'
+import { isCronAuthorized } from '@/lib/cron-auth'
 
 // Spec §5, §10: nudge before voucher expiry to lift redemption rate.
 // Called by a scheduler (vercel.json cron, Supabase cron, or external).
-// Auth: either Bearer CRON_SECRET header, or Vercel's cron UA header on free tier.
+// Auth: Bearer CRON_SECRET only (src/lib/cron-auth.ts).
 
 const REMINDER_WINDOW_DAYS = 7 // nudge when expires_at is within 7 days
 
 export async function GET(req: NextRequest) {
-  const auth = req.headers.get('authorization') || ''
-  const vercelCron = req.headers.get('x-vercel-cron')
-  const secret = process.env.CRON_SECRET
-  const isAuthorized =
-    !!vercelCron ||
-    (secret && auth === `Bearer ${secret}`)
-  if (!isAuthorized) {
+  if (!isCronAuthorized(req)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
@@ -83,7 +78,7 @@ export async function GET(req: NextRequest) {
       .update({ reminded_at: now.toISOString() })
       .eq('id', v.id)
 
-    results.push({ code: v.code, email: emailed, line: pushed, sale: true })
+    results.push({ code: v.code.replace(/.{4}$/, '****'), email: emailed, line: pushed, sale: true })
   }
 
   return NextResponse.json({

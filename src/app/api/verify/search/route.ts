@@ -44,7 +44,7 @@ export async function POST(req: NextRequest) {
 
   query = by === 'cert_no'
     ? query.eq('cert_no', certNo)
-    : query.ilike('patient_snapshot->>name', name)
+    : query.ilike('patient_snapshot->>name', name.replace(/[\\%_]/g, (m: string) => `\\${m}`))
 
   const { data, error } = await query.maybeSingle()
 

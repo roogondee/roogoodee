@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { randomUUID } from 'crypto'
 import { supabaseAdmin } from '@/lib/supabase'
-import { getSessionUser } from '@/lib/auth'
+import { getStaffUser } from '@/lib/auth'
 
 export const runtime = 'nodejs'
 
@@ -19,7 +19,7 @@ const EXT: Record<string, string> = {
 // Uploads a lab file to a PRIVATE bucket. Returns the storage path only —
 // the interpret route reads the bytes server-side (never a public URL).
 export async function POST(req: NextRequest) {
-  const me = await getSessionUser()
+  const me = await getStaffUser()
   if (!me) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
   const form = await req.formData()

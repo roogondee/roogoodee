@@ -1,13 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
-import { getSessionUser, requestIp } from '@/lib/auth'
+import { getStaffUser, requestIp } from '@/lib/auth'
 import { logLeadAccess } from '@/lib/audit'
 
 interface RouteParams { params: { id: string } }
 
 // POST — process the request: delete matching leads (and cascade vouchers) + mark processed
 export async function POST(req: NextRequest, { params }: RouteParams) {
-  const me = await getSessionUser()
+  const me = await getStaffUser()
   if (!me) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   if (me.role !== 'manager') {
     return NextResponse.json({ error: 'เฉพาะ manager เท่านั้น' }, { status: 403 })

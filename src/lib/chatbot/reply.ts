@@ -1,5 +1,7 @@
 import { anthropic, CHATBOT_MODEL, CHAT_OUTPUT_CONFIG, responseText } from './anthropic'
 import { CHATBOT_SYSTEM_PROMPT } from './system-prompt'
+import { triage } from '@/lib/advice/triage'
+import { notifyAnonymousChatCrisis } from '@/lib/line-notify'
 
 // LINE replyToken expires after 1 minute; cap AI latency well under that
 // so a slow/hung upstream still leaves room for a canned fallback reply.
@@ -16,6 +18,22 @@ const FALLBACK_REPLY = [
 ].join('\n')
 
 export async function generateReply(userText: string): Promise<string> {
+  // Same deterministic gate as /advice, before the model: a physical
+  // emergency gets the fixed 1669 reply and a self-harm, overdose or violence
+  // disclosure the fixed 1323/1300 reply. Without it these messages went
+  // straight to the model on LINE, Messenger and Instagram.
+  const safety = triage(userText)
+  if (safety.hardcodedReply) {
+    if (safety.flag) {
+      await notifyAnonymousChatCrisis({
+        surface: 'แชตบอต (LINE / Facebook / Instagram)',
+        flag: safety.flag,
+        contactable: true,
+      })
+    }
+    return safety.hardcodedReply
+  }
+
   try {
     const aiPromise = anthropic.messages.create({
       model: CHATBOT_MODEL,

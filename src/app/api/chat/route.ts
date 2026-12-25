@@ -9,6 +9,7 @@ import {
   serviceContextFromPath,
   ServiceContext,
 } from '@/lib/agent/prompts'
+import { checkRateLimit, clientIp } from '@/lib/rate-limit'
 
 const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
 
@@ -55,6 +56,9 @@ function extractDisplayText(blocks: Anthropic.ContentBlock[]): string {
 
 export async function POST(req: NextRequest) {
   try {
+    if (!checkRateLimit('chat', clientIp(req), 20, 5 * 60 * 1000).allowed) {
+      return NextResponse.json({ error: 'ส่งคำขอถี่เกินไป กรุณารอสักครู่แล้วลองใหม่' }, { status: 429 })
+    }
     const body = (await req.json()) as ChatRequest
     const clientMessages = Array.isArray(body.messages) ? body.messages : []
     if (clientMessages.length === 0) {
