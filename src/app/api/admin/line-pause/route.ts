@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getSessionUser } from '@/lib/auth'
+import { getStaffUser } from '@/lib/auth'
 import { pauseBotForUser, resumeBotForUser } from '@/lib/chatbot/line-pause'
 
 const VALID_ACTIONS = new Set(['pause', 'resume'])
 
 export async function POST(req: NextRequest) {
-  const me = await getSessionUser()
+  const me = await getStaffUser()
   if (!me) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const body = await req.json() as { line_user_id?: string; action?: string }

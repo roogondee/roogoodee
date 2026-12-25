@@ -5,6 +5,7 @@ import { detectService, extractVoucherCode } from '@/lib/chatbot/service-detect'
 import { captureBotLead } from '@/lib/chatbot/lead'
 import { getActivePause, isBurmeseText, pauseBotForUser } from '@/lib/chatbot/line-pause'
 import { resolveContact } from '@/lib/crm/contacts'
+import { stopEnrollmentsForLineUsers } from '@/lib/crm/sequences'
 import { enrollByTrigger } from '@/lib/crm/sequences'
 import crypto from 'crypto'
 import { handleReviewPostback, isReviewPostback } from '@/lib/growth/review'
@@ -84,12 +85,16 @@ function isBotActive(now: Date): boolean {
 }
 
 function verifySignature(body: string, signature: string): boolean {
-  if (!LINE_CHANNEL_SECRET) return true // skip if not configured
-  const hash = crypto
-    .createHmac('SHA256', LINE_CHANNEL_SECRET)
-    .update(body)
-    .digest('base64')
-  return hash === signature
+  // No secret means nothing can be verified, so nothing is accepted. This
+  // used to return true, which let anyone post forged events — including a
+  // voucher code "sent" from any userId.
+  if (!LINE_CHANNEL_SECRET) {
+    console.error('line-webhook: LINE_CHANNEL_SECRET is not set — rejecting the event')
+    return false
+  }
+  const expected = crypto.createHmac('SHA256', LINE_CHANNEL_SECRET).update(body).digest()
+  const received = Buffer.from(signature || '', 'base64')
+  return received.length === expected.length && crypto.timingSafeEqual(received, expected)
 }
 
 async function replyToLine(replyToken: string, message: string) {
@@ -122,6 +127,19 @@ export async function POST(req: NextRequest) {
 
     const body = JSON.parse(rawBody)
     let events = body.events || []
+
+    // A reply, or blocking the OA, ends that person's nurture sequence. Done
+    // here, before the active-hours gate, because most replies arrive during
+    // the day when the bot is silent — bookkeeping only, nothing is sent.
+    try {
+      await stopEnrollmentsForLineUsers(
+        events
+          .filter((e: { type?: string }) => e.type === 'message' || e.type === 'unfollow')
+          .map((e: { source?: { userId?: string } }) => e.source?.userId || ''),
+      )
+    } catch (err) {
+      console.error('stop nurture on reply failed:', err)
+    }
 
     // Silent when disabled or outside the active window (staff answer manually
     // during the day): ack so LINE keeps the webhook healthy, but process
@@ -291,13 +309,31 @@ async function handleEvent(event: any): Promise<void> {
       return
     }
 
-    // Link userId to the lead (idempotent)
-    await supabaseAdmin
-      .from('leads')
-      .update({ line_user_id: userId })
-      .eq('id', voucher.lead_id)
+    // A voucher already linked to another LINE account stays with that
+    // account. Overwriting it would hand this lead's future pushes (reminders
+    // that carry the patient's name, review requests) to whoever typed the
+    // code, e.g. from a forwarded screenshot. Say nothing about the voucher.
+    const linkedLead = Array.isArray(voucher.lead) ? voucher.lead[0] : voucher.lead
+    const linkedTo: string | null = linkedLead?.line_user_id ?? null
+    if (linkedTo && linkedTo !== userId) {
+      await replyToLine(
+        replyToken,
+        `รหัส ${code} เชื่อมกับบัญชี LINE อื่นไว้แล้วค่ะ\nหากเป็น voucher ของคุณ กรุณาแจ้งทีมงานในแชตนี้หรือโทร 081-902-3540 เพื่อให้เจ้าหน้าที่ตรวจสอบให้ค่ะ`,
+      )
+      return
+    }
 
-    const expires = new Date(voucher.expires_at).toLocaleDateString('th-TH')
+    // Link userId to the lead. The filter repeats the check above so two
+    // accounts sending the same code at once cannot both win.
+    if (!linkedTo) {
+      await supabaseAdmin
+        .from('leads')
+        .update({ line_user_id: userId })
+        .eq('id', voucher.lead_id)
+        .is('line_user_id', null)
+    }
+
+    const expires = new Date(voucher.expires_at).toLocaleDateString('th-TH', { timeZone: 'Asia/Bangkok' })
     const reply = voucher.redeemed_at
       ? `✓ Voucher ${code} ใช้ไปแล้ว\nขอบคุณที่ใช้บริการ 💚`
       : [

@@ -45,7 +45,9 @@ export default function LINEFloat() {
   // sending nothing to GA4, Meta or Google Ads. Every LINE contact it produced
   // was invisible, which is a large part of why the campaign looked unmeasured.
   const onClick = () => {
-    if (pathname && WORKPERMIT_PATHS.includes(pathname)) {
+    // Only while the renewal window is open: after it, a tap on the homepage
+    // float is an ordinary LINE contact, not a work-permit conversion.
+    if (pathname && WORKPERMIT_PATHS.includes(pathname) && isWorkPermitWindowOpen()) {
       trackWorkPermitLineClick('float')
     } else {
       // Since 2026-11-28 every call / LINE tap counts as a contact

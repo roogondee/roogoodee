@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
-import { canWrite, getSessionUser } from '@/lib/auth'
+import { canWrite, getStaffUser } from '@/lib/auth'
 
 export const runtime = 'nodejs'
 
@@ -12,7 +12,7 @@ const PLATFORMS = ['meta', 'google', 'tiktok', 'line', 'other']
 const SERVICES = ['glp1', 'ckd', 'std', 'foreign', 'mens', 'women', 'mind', 'dna', 'advice', 'medcert', 'clinic', 'unknown']
 
 export async function POST(req: NextRequest) {
-  const me = await getSessionUser()
+  const me = await getStaffUser()
   if (!canWrite(me)) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
   const body = (await req.json().catch(() => ({}))) as {
@@ -47,7 +47,7 @@ export async function POST(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
-  const me = await getSessionUser()
+  const me = await getStaffUser()
   if (!canWrite(me)) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
   const id = req.nextUrl.searchParams.get('id')

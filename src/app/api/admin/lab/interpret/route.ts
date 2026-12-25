@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
-import { getSessionUser } from '@/lib/auth'
+import { getStaffUser } from '@/lib/auth'
 import { logLeadAccess, requestIp } from '@/lib/audit'
 import { extractLabReport } from '@/lib/lab/extract'
 import { buildTimeline } from '@/lib/lab/compare'
@@ -18,7 +18,7 @@ const BUCKET = 'lab-files'
 // Downloads the uploaded file, runs AI extraction, inserts a pending_review
 // report, and returns it alongside the year-over-year timeline.
 export async function POST(req: NextRequest) {
-  const me = await getSessionUser()
+  const me = await getStaffUser()
   if (!me) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
   const body = await req.json().catch(() => null)

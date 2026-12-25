@@ -12,6 +12,8 @@ import { encryptJson } from '@/lib/encryption'
 import { sendTikTokEvent } from '@/lib/tiktok-events'
 import { sendMetaEvents } from '@/lib/meta-capi'
 import type { QuizSubmission, Service } from '@/types'
+import { settleWithin } from '@/lib/settle'
+import { AD_SENSITIVE_SERVICES } from '@/lib/growth/config'
 
 type QuizPayload = Partial<QuizSubmission> & {
   recaptcha_token?: string
@@ -249,22 +251,26 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    void sendLeadNotification({
+    // Work the response does not depend on. Awaited (capped) just before
+    // returning — see src/lib/settle.ts for why it is not left as `void`.
+    const background: Array<Promise<unknown>> = []
+
+    background.push(sendLeadNotification({
       name:    `${inserted.first_name} ${inserted.last_name || ''}`.trim(),
       phone:   inserted.phone,
       service: body.service,
       source:  `quiz (${scoring.tier.toUpperCase()} score ${scoring.score})`,
       note:    voucher ? `Voucher: ${voucher.code}` : 'Waitlist — no voucher issued',
-    })
+    }))
 
     if (inserted.email && voucher) {
-      void sendVoucherToUser({
+      background.push(sendVoucherToUser({
         to:         inserted.email,
         name:       `${inserted.first_name} ${inserted.last_name || ''}`.trim(),
         service:    body.service,
         code:       voucher.code,
         expires_at: voucher.expires_at,
-      })
+      }))
     }
 
     // TikTok Events API — fire SubmitForm with event_id = voucher.code so it
@@ -274,7 +280,7 @@ export async function POST(req: NextRequest) {
     const userAgent = req.headers.get('user-agent') || undefined
     if (voucher) {
       const voucherCode = voucher.code
-      void sendTikTokEvent({
+      background.push(sendTikTokEvent({
         event_name: 'SubmitForm',
         event_id: voucherCode,
         service: body.service,
@@ -293,15 +299,15 @@ export async function POST(req: NextRequest) {
           content_type: 'lead',
           value: scoring.score,
           currency: 'THB',
-          lead_score: scoring.tier,
+          ...(AD_SENSITIVE_SERVICES.has(body.service) ? {} : { lead_score: scoring.tier }),
           vertical: body.service,
         },
-      })
+      }))
 
       // Meta Conversions API — same dedup convention (event_id = voucher
       // code) against the client-side fbq fires in QuizRunner. Lead just got
       // created with consent_pdpa=true, so PDPA consent is established.
-      void sendMetaEvents({
+      background.push(sendMetaEvents({
         events: [
           { event_name: 'CompleteRegistration', event_id: voucherCode },
           { event_name: 'Lead', event_id: voucherCode },
@@ -321,11 +327,13 @@ export async function POST(req: NextRequest) {
           content_name: `${body.service.toUpperCase()} Voucher`,
           value: scoring.score,
           currency: 'THB',
-          lead_tier: scoring.tier,
+          ...(AD_SENSITIVE_SERVICES.has(body.service) ? {} : { lead_tier: scoring.tier }),
         },
         event_source_url: req.headers.get('referer') || `https://roogondee.com/quiz/${body.service}`,
-      })
+      }))
     }
+
+    await settleWithin(background)
 
     return NextResponse.json({
       success: true,

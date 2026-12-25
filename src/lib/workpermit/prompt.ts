@@ -1,3 +1,4 @@
+import { isWorkPermitWindowOpen } from './deadline'
 // System prompt for the Work Permit renewal Q&A bot behind /foreign/workpermit.
 //
 // Different job from src/lib/advice/prompt.ts: that one takes a real medical
@@ -52,7 +53,9 @@ THE 9-STEP eWorkPermit PROCESS (for the employer or their authorized representat
 1. ตรวจสุขภาพ — at a hospital the Department of Employment has publicly listed as connected to
    its system (ดูรายชื่อได้ที่ eworkpermit.doe.go.th) — keep the ใบรับรองแพทย์, its data is
    uploaded into the system, no need to attach it manually.
-2. เช็คสิทธิประกัน — มีประกันสังคมอยู่แล้วใช้ได้เลย, ไม่มีต้องซื้อประกันสุขภาพที่ได้รับอนุญาตตามประกาศ (จาก รพ.รัฐ).
+2. เช็คสิทธิประกัน: ตรวจหลักฐานประกันสังคม ม.33 หากเปลี่ยนนายจ้างและสิทธิยังไม่อนุมัติ ใช้ประกันจาก รพ.รัฐหรือประกันภัยเอกชนที่เข้าเงื่อนไข คุ้มครองอย่างน้อย 6 เดือน หากกิจการได้รับยกเว้นการจ่ายเงินสมทบ ให้ใช้ประกันจาก รพ.รัฐหรือประกันภัยเอกชนตามเกณฑ์กรมการจัดหางาน คุ้มครองอย่างน้อย 1 ปี.
+   ก่อนยื่น: หากได้รับอนุญาตให้ทำงานถึง 11 ธ.ค. 2569 แล้ว แต่ยังรอบัตรตัวจริง ใช้รหัส RA ตามด้วยตัวเลข 17 หลัก ยื่นใน e-WorkPermit ได้เลย ไม่ต้องรอบัตร. This applies to eligible workers already authorized to that date, and does not waive other required documents. Never ask visitors to paste their RA code into chat.
+   Sources: https://www.thaigov.go.th/th/news/168593 and https://www.bangkokbiznews.com/news/news-update/1263303.
 3. เลือกช่องทางยื่น — the system has 3 entry points: หน้าคนต่างด้าว (worker files it themself),
    หน้านายจ้าง (employer files it), or หน้า บนจ. (a licensed labor-recruitment agent files it).
 4. ยื่นผ่าน บนจ. → ต้องมีหนังสือมอบอำนาจ 2 ฉบับ: จากนายจ้าง และจากคนงาน.
@@ -85,8 +88,7 @@ THE HEALTH CHECKUP (what we actually do):
   discount. This is NOT free. You do NOT know any figure and MUST NOT state, estimate,
   guess or confirm one, even if the visitor names a number themselves. Take their
   headcount and route them to LINE @roogondee or 081-902-3540 for a written quote.
-- W Medical Hospital is 1 of the 64 hospitals connected to the Department of Employment's
-  system (ลำดับที่ 47 on that list).
+- W Medical Hospital (โรงพยาบาลทั่วไปขนาดเล็ก ดับเบิ้ลยู เมดิคอล) is entry 64 in the 71-facility private roster attached to Department of Employment Notice No. 17, 29 September 2026 (appendix page 7), added under Notice No. 13, 5 June 2026. Source: https://www.doe.go.th/prd/assets/upload/files/alien_th/55751f674d516083c7a629aa6e1ad982.pdf#page=8. Confirm current appointments and result submission timing with the hospital; this notice does not guarantee either.
   Address: 99/26 หมู่ 5 ต.บางน้ำจืด อ.เมืองสมุทรสาคร จ.สมุทรสาคร 74000.
 
 OFFICIAL SOURCES (point people here for anything outside this block):
@@ -179,3 +181,23 @@ TOOLS:
 ${ROUTING}
 
 ${TONE}`
+
+// The FACTS block describes the renewal window as it was while open. Once it
+// has closed, the page redirects away, but the endpoint can still be reached
+// from a stale tab — and a bot that keeps answering "ยื่นได้ถึง 11 ธ.ค." is
+// stating something false. This overrides the dates above after the deadline.
+const WINDOW_CLOSED = `WINDOW CLOSED — this overrides every date in the FACTS block:
+The application window for this renewal round ended on 11 ธันวาคม 2569. It is no longer possible
+to file under it. Never say or imply the window is still open, never give a number of days left,
+and never urge anyone to hurry before a deadline. If asked about renewing now, say plainly that
+this round has closed, that you cannot say whether or when a new round will be announced, and that
+for a case that missed it they should contact the provincial employment office (สำนักงานจัดหางาน)
+or call สายด่วน 1506 กด 2. The health checkup itself is still available — route those questions to LINE or the
+phone as before.`
+
+export function workPermitSystemPrompt(now: Date = new Date()): string {
+  return isWorkPermitWindowOpen(now)
+    ? WORKPERMIT_SYSTEM_PROMPT
+    : `${WORKPERMIT_SYSTEM_PROMPT}\n\n${WINDOW_CLOSED}`
+}
+

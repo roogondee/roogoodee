@@ -3,7 +3,7 @@ import Link from 'next/link'
 import LeadStatusSelect from '@/components/admin/LeadStatusSelect'
 import LeadChart from '@/components/admin/LeadChart'
 import ExportCSV from '@/components/admin/ExportCSV'
-import { getSessionUser } from '@/lib/auth'
+import { requireStaffPage } from '@/lib/auth'
 import { redirect } from 'next/navigation'
 import type { ReadonlyURLSearchParams } from 'next/navigation'
 
@@ -44,8 +44,7 @@ export default async function AdminPage({
 }: {
   searchParams: { service?: string; tier?: string; status?: string; q?: string }
 }) {
-  const me = await getSessionUser()
-  if (!me) redirect('/admin/login')
+  const me = await requireStaffPage()
 
   const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString()
   const today = new Date(new Date().setHours(0,0,0,0)).toISOString()

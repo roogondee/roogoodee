@@ -18,6 +18,7 @@ no-op ถ้า LINE_CHANNEL_ACCESS_TOKEN ไม่ตั้ง
 """
 
 import json
+import re
 import os
 import sys
 import urllib.parse
@@ -95,10 +96,10 @@ def fetch_eligible_leads() -> list:
     rows = supa_get(
         "leads",
         {
-            "select": "id,first_name,phone,service,source,note,status,line_id,"
+            "select": "id,first_name,phone,service,source,note,status,line_id,line_user_id,"
                       "line_pushed_at,line_push_count,ai_score,ai_score_action,"
                       "lead_tier,created_at",
-            "line_id": "not.is.null",
+            "or": "(line_user_id.not.is.null,line_id.not.is.null)",
             "status": "in.(new,contacted)",
             "created_at": f"gte.{lower}",
             "line_push_count": f"lt.{MAX_PUSHES_PER_LEAD}",
@@ -223,6 +224,24 @@ def write_message(lead: dict, chat_text: str) -> str | None:
 
 
 # ─── LINE PUSH ─────────────────────────────────────────────────────────────
+LINE_USER_ID_RE = re.compile(r"^U[0-9a-f]{32}$")
+
+
+def push_target(lead: dict) -> str | None:
+    """The Messaging API pushes only to a userId (U + 32 hex).
+
+    leads.line_user_id is that id (set by the LIFF quiz and the webhook).
+    leads.line_id is whatever the customer typed in a form, usually their
+    public @handle, which the push API rejects, so it is used only when it
+    happens to hold a real userId.
+    """
+    for key in ("line_user_id", "line_id"):
+        value = (lead.get(key) or "").strip()
+        if LINE_USER_ID_RE.match(value):
+            return value
+    return None
+
+
 def line_push(line_id: str, message: str) -> str | None:
     """Send to a single user via Messaging API push. Returns request id on
     success, None on failure (caller logs + skips marking)."""
@@ -331,13 +350,18 @@ def main() -> int:
     pushed = 0
     skipped = 0
     for lead in leads:
+        # Checked before the AI draft so an unreachable lead costs nothing.
+        target = push_target(lead)
+        if not target:
+            skipped += 1
+            continue
         chat_text = fetch_chat_session_for_lead(lead["id"])
         message = write_message(lead, chat_text)
         if not message:
             skipped += 1
             continue
 
-        request_id = line_push(lead["line_id"], message)
+        request_id = line_push(target, message)
         if not request_id:
             skipped += 1
             continue

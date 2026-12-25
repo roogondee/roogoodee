@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
-import { getSessionUser, hashPassword } from '@/lib/auth'
+import { getStaffUser, hashPassword } from '@/lib/auth'
 
 interface RouteParams { params: { id: string } }
 
 // PATCH — toggle disabled, change role, or reset password
 export async function PATCH(req: NextRequest, { params }: RouteParams) {
-  const me = await getSessionUser()
+  const me = await getStaffUser()
   if (!me || me.role !== 'manager') {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }

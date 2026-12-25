@@ -1,5 +1,5 @@
 import { supabaseAdmin } from '@/lib/supabase'
-import { getSessionUser } from '@/lib/auth'
+import { requireStaffPage } from '@/lib/auth'
 import { redirect } from 'next/navigation'
 import { QUIZZES } from '@/lib/quiz/questions'
 import type { Service } from '@/types'
@@ -99,8 +99,7 @@ export default async function QuizFunnelPage({
 }: {
   searchParams: { service?: string; days?: string }
 }) {
-  const me = await getSessionUser()
-  if (!me) redirect('/admin/login')
+  const me = await requireStaffPage()
 
   const filterService = (searchParams.service ?? 'all') as 'all' | Service
   const days = DAY_OPTIONS.includes(Number(searchParams.days) as 7 | 30 | 90)

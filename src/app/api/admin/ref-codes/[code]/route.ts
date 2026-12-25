@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getSessionUser, requestIp } from '@/lib/auth'
+import { getStaffUser, requestIp } from '@/lib/auth'
 import { logLeadAccess } from '@/lib/audit'
 import { getRef, markRefVisited, REF_LABEL } from '@/lib/growth/ref-visits'
 import { parseBareRefCode } from '@/lib/refcodes'
@@ -15,7 +15,7 @@ function codeFrom(params: RouteParams['params']): string | null {
 }
 
 export async function GET(_req: NextRequest, { params }: RouteParams) {
-  const me = await getSessionUser()
+  const me = await getStaffUser()
   if (!me) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const code = codeFrom(params)
@@ -38,7 +38,7 @@ export async function GET(_req: NextRequest, { params }: RouteParams) {
 }
 
 export async function POST(req: NextRequest, { params }: RouteParams) {
-  const me = await getSessionUser()
+  const me = await getStaffUser()
   if (!me) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const code = codeFrom(params)

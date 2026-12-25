@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
-import { getSessionUser } from '@/lib/auth'
+import { getStaffUser } from '@/lib/auth'
 import { logLeadAccess, requestIp } from '@/lib/audit'
 import { pushVoucherToUser } from '@/lib/line-notify'
 
@@ -11,7 +11,7 @@ export const runtime = 'nodejs'
 // or the patient record (in that order). Returns lineSent=false with a reason
 // when no LINE id is on file — the UI surfaces that rather than failing.
 export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
-  const me = await getSessionUser()
+  const me = await getStaffUser()
   if (!me) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
   const { voucherCode } = (await req.json().catch(() => ({}))) as { voucherCode?: string }

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
-import { getSessionUser } from '@/lib/auth'
+import { getStaffUser } from '@/lib/auth'
 import { logLeadAccess, requestIp } from '@/lib/audit'
 import { issueVoucher } from '@/lib/quiz/voucher'
 import { resolveContact } from '@/lib/crm/contacts'
@@ -13,7 +13,7 @@ export const runtime = 'nodejs'
 // for the patient, issues a pillar voucher, and enrols the contact into the
 // cross-pillar nurture sequence. clinical_followup just records a lead note.
 export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
-  const me = await getSessionUser()
+  const me = await getStaffUser()
   if (!me) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
   const { upsellIndex } = (await req.json().catch(() => ({}))) as { upsellIndex?: number }

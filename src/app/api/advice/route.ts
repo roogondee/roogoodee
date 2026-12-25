@@ -9,6 +9,7 @@ import { triage, escalate, type TriageLevel } from '@/lib/advice/triage'
 import { checkAdviceRateLimit, clientIpFrom } from '@/lib/advice/rate-limit'
 import { extractQuickReplies } from '@/lib/advice/quick-replies'
 import type { ToolExecutionContext, LeadAttribution } from '@/lib/agent/tools'
+import { notifyAnonymousChatCrisis } from '@/lib/line-notify'
 
 // POST /api/advice — general-illness advice AI behind the /advice Google Ads
 // landing page. See docs/advice-google-ads.md for the ad-side setup and
@@ -97,6 +98,7 @@ export async function POST(req: NextRequest) {
 
     let sessionId = typeof body.sessionId === 'string' ? body.sessionId : null
     let messages: Anthropic.MessageParam[] = []
+    let atSessionLimit = false
     let priorTriageLevel: TriageLevel | null = null
     let phase: AdvicePhase = 'intake'
 
@@ -110,12 +112,7 @@ export async function POST(req: NextRequest) {
         messages = data.messages as Anthropic.MessageParam[]
         priorTriageLevel = (data.triage_level as TriageLevel | null) ?? null
         phase = (data.advice_phase as AdvicePhase | null) ?? 'intake'
-        if (data.turn_count >= MAX_SESSION_TURNS) {
-          return NextResponse.json(
-            { error: 'session_limit', text: SESSION_LIMIT_REPLY },
-            { status: 200 }
-          )
-        }
+        atSessionLimit = data.turn_count >= MAX_SESSION_TURNS
       } else {
         sessionId = null
       }
@@ -130,6 +127,16 @@ export async function POST(req: NextRequest) {
 
     // ─── Safety layer — runs BEFORE the model, every turn. Never skip this. ───
     const result = triage(latestUserText)
+
+    // The turn cap is applied only after triage: a visitor at the cap who then
+    // describes an emergency still gets the fixed 1669/1323 reply, not "this
+    // conversation is full".
+    if (atSessionLimit && !result.hardcodedReply) {
+      return NextResponse.json(
+        { error: 'session_limit', text: SESSION_LIMIT_REPLY },
+        { status: 200 }
+      )
+    }
     const triageLevel = escalate(priorTriageLevel, result.level)
 
     let finalText: string
@@ -178,12 +185,22 @@ export async function POST(req: NextRequest) {
           messages,
         })
 
-        messages.push({ role: 'assistant', content: response.content })
-
         if (response.stop_reason !== 'tool_use') {
+          // A reply cut off at max_tokens can end in a tool_use block that
+          // never gets a tool_result. Stored like that, every later request
+          // in the session is rejected by the API, so only the text is kept.
           finalText = extractDisplayText(response.content)
+          const kept = response.content.filter(b => b.type !== 'tool_use')
+          messages.push({
+            role: 'assistant',
+            content: kept.length === response.content.length
+              ? response.content
+              : [{ type: 'text', text: finalText || '…' }],
+          })
           break
         }
+
+        messages.push({ role: 'assistant', content: response.content })
 
         const toolUses = response.content.filter(
           (b): b is Anthropic.ToolUseBlock => b.type === 'tool_use'
@@ -256,6 +273,11 @@ export async function POST(req: NextRequest) {
         .select('id')
         .single()
       sessionId = data?.id ?? null
+    }
+
+    // After the session is saved, so the notice can link to it.
+    if (result.flag) {
+      await notifyAnonymousChatCrisis({ surface: '/advice', flag: result.flag, sessionId })
     }
 
     return NextResponse.json({
