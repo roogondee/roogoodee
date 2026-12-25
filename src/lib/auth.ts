@@ -49,15 +49,29 @@ function sign(value: string): string {
   return createHmac('sha256', sessionSecret()).update(value).digest('base64url').slice(0, 32)
 }
 
-export function makeSessionValue(userId: string): string {
-  return `${userId}.${sign(userId)}`
+// A session is `userId.issuedAt.signature`, where issuedAt is seconds since
+// the epoch and the signature covers `userId.issuedAt`. The server refuses it
+// after SESSION_MAX_AGE_SECONDS whatever the browser's cookie says: before
+// this the value was `userId.signature`, the same string for ever, so a
+// cookie copied once stayed valid until the account was disabled. Cookies in
+// that older form are refused — staff sign in once more after the deploy.
+// src/lib/session-edge.ts repeats this check for the Edge middleware.
+export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7
+
+export function makeSessionValue(userId: string, now: Date = new Date()): string {
+  const payload = `${userId}.${Math.floor(now.getTime() / 1000)}`
+  return `${payload}.${sign(payload)}`
 }
 
 function parseSession(raw: string | undefined): string | null {
   if (!raw) return null
-  const [userId, sig] = raw.split('.')
-  if (!userId || !sig) return null
-  const expected = sign(userId)
+  const parts = raw.split('.')
+  if (parts.length !== 3) return null
+  const [userId, issued, sig] = parts
+  if (!userId || !sig || !/^\d{1,12}$/.test(issued)) return null
+  const age = Math.floor(Date.now() / 1000) - Number(issued)
+  if (age < -300 || age > SESSION_MAX_AGE_SECONDS) return null
+  const expected = sign(`${userId}.${issued}`)
   if (sig.length !== expected.length) return null
   try {
     if (!timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return null

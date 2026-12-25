@@ -1,9 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
-import { verifyPassword, makeSessionValue } from '@/lib/auth'
+import { timingSafeEqual, createHash } from 'crypto'
+import { verifyPassword, makeSessionValue, SESSION_MAX_AGE_SECONDS } from '@/lib/auth'
+import { checkRateLimit, clientIp } from '@/lib/rate-limit'
+
+function sameSecret(a: string, b: string): boolean {
+  const ha = createHash('sha256').update(a).digest()
+  const hb = createHash('sha256').update(b).digest()
+  return timingSafeEqual(ha, hb)
+}
 
 export async function POST(req: NextRequest) {
-  const body = await req.json() as { email?: string; password?: string }
+  // Slows password guessing. Per instance and per IP only (see
+  // src/lib/rate-limit.ts), so it is a brake, not a lockout.
+  if (!checkRateLimit('admin-login', clientIp(req), 10, 15 * 60 * 1000)) {
+    return NextResponse.json({ error: 'ลองเข้าสู่ระบบบ่อยเกินไป กรุณารอสักครู่' }, { status: 429 })
+  }
+
+  const body = await req.json().catch(() => ({})) as { email?: string; password?: string }
 
   // ── Legacy bootstrap: allow ADMIN_SECRET-only login ONLY while no admin_users exist
   const { count } = await supabaseAdmin
@@ -14,7 +28,7 @@ export async function POST(req: NextRequest) {
 
   if (legacyMode) {
     const supplied = body.password || ''
-    if (!process.env.ADMIN_SECRET || supplied !== process.env.ADMIN_SECRET) {
+    if (!process.env.ADMIN_SECRET || !sameSecret(supplied, process.env.ADMIN_SECRET)) {
       return NextResponse.json({ error: 'รหัสผ่านไม่ถูกต้อง' }, { status: 401 })
     }
     const res = NextResponse.json({ ok: true, legacy: true })
@@ -22,7 +36,7 @@ export async function POST(req: NextRequest) {
       httpOnly: true,
       sameSite: 'strict',
       secure: process.env.NODE_ENV === 'production',
-      maxAge: 60 * 60 * 24 * 7,
+      maxAge: SESSION_MAX_AGE_SECONDS,
       path: '/',
     })
     return res
@@ -58,7 +72,7 @@ export async function POST(req: NextRequest) {
     httpOnly: true,
     sameSite: 'strict',
     secure: process.env.NODE_ENV === 'production',
-    maxAge: 60 * 60 * 24 * 7,
+    maxAge: SESSION_MAX_AGE_SECONDS,
     path: '/',
   })
   return res

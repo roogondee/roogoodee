@@ -14,6 +14,8 @@ import { sendMetaEvents } from '@/lib/meta-capi'
 import { verifyLiffIdToken } from '@/lib/liff-verify'
 import { resolveContact } from '@/lib/crm/contacts'
 import type { Service } from '@/types'
+import { settleWithin } from '@/lib/settle'
+import { AD_SENSITIVE_SERVICES } from '@/lib/growth/config'
 
 // Zero-form voucher claim (LINE path).
 //
@@ -356,7 +358,11 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    void sendLeadNotification({
+    // Work the response does not depend on. Awaited (capped) just before
+    // returning — see src/lib/settle.ts for why it is not left as `void`.
+    const background: Array<Promise<unknown>> = []
+
+    background.push(sendLeadNotification({
       name:    notifyPayload.name,
       phone:   liffUser ? 'LINE linked' : PENDING_LINE_LABEL,
       service: body.service,
@@ -364,11 +370,11 @@ export async function POST(req: NextRequest) {
       note:    liffUser
         ? `Voucher: ${voucher.code} — ส่งเข้าแชท LINE ของลูกค้าแล้ว`
         : `Voucher: ${voucher.code} — ลูกค้าจะส่งโค้ดยืนยันทาง LINE OA`,
-    })
+    }))
 
     // TikTok Events API — event_id = voucher code, dedupes against the
     // client-side ttq fire in QuizRunner (same convention as /api/quiz).
-    void sendTikTokEvent({
+    background.push(sendTikTokEvent({
       event_name: 'SubmitForm',
       event_id: voucher.code,
       service: body.service,
@@ -385,10 +391,10 @@ export async function POST(req: NextRequest) {
         content_type: 'lead',
         value: scoring.score,
         currency: 'THB',
-        lead_score: scoring.tier,
+        ...(AD_SENSITIVE_SERVICES.has(body.service) ? {} : { lead_score: scoring.tier }),
         vertical: body.service,
       },
-    })
+    }))
 
     // Meta Conversions API — event_id = voucher code, dedupes against the
     // client-side fbq fires in QuizRunner. This is the path that matters most
@@ -397,7 +403,7 @@ export async function POST(req: NextRequest) {
     // only signal. No phone/email here (zero-form) — match quality rides on
     // fbc (carried through the gate → LIFF as ?fbclid) + ip + user_agent.
     // Lead row above was created with consent_pdpa=true.
-    void sendMetaEvents({
+    background.push(sendMetaEvents({
       events: [
         { event_name: 'CompleteRegistration', event_id: voucher.code },
         { event_name: 'Lead', event_id: voucher.code },
@@ -415,10 +421,12 @@ export async function POST(req: NextRequest) {
         content_name: `${body.service.toUpperCase()} Voucher`,
         value: scoring.score,
         currency: 'THB',
-        lead_tier: scoring.tier,
+        ...(AD_SENSITIVE_SERVICES.has(body.service) ? {} : { lead_tier: scoring.tier }),
       },
       event_source_url: req.headers.get('referer') || `https://roogondee.com/liff/quiz?service=${body.service}`,
-    })
+    }))
+
+    await settleWithin(background)
 
     return NextResponse.json({
       success: true,

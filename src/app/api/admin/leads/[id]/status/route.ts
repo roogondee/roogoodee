@@ -3,6 +3,7 @@ import { supabaseAdmin } from '@/lib/supabase'
 import { getStaffUser } from '@/lib/auth'
 import { logLeadAccess, requestIp } from '@/lib/audit'
 import { markLeadVisited } from '@/lib/growth/visit'
+import { stopEnrollmentsForLead } from '@/lib/crm/sequences'
 
 export const runtime = 'nodejs'
 
@@ -25,6 +26,15 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
   // become "visited" here, so this is their one chance to count as a visit
   // conversion. Idempotent — a lead already stamped by the redeem screen is
   // not reported again.
+  // Booked or already seen: the follow-up sequence has done its job.
+  if (status === 'booked' || status === 'visited' || status === 'customer') {
+    try {
+      await stopEnrollmentsForLead(params.id)
+    } catch (err) {
+      console.error('[status] stop nurture failed:', err)
+    }
+  }
+
   if (status === 'visited' || status === 'customer') {
     try {
       await markLeadVisited(params.id)

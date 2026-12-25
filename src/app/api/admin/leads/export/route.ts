@@ -16,7 +16,10 @@ export async function GET() {
   const headers = ['id', 'first_name', 'last_name', 'phone', 'service', 'status', 'source', 'note', 'age', 'gender', 'created_at']
   const rows = (leads || []).map(l =>
     headers.map(h => {
-      const val = String(l[h] ?? '')
+      let val = String(l[h] ?? '')
+      // Names and notes are typed by the public. A cell starting with one of
+      // these runs as a formula when the file is opened in Excel or Sheets.
+      if (/^[=+\-@\t\r]/.test(val)) val = `'${val}`
       return val.includes(',') || val.includes('"') || val.includes('\n')
         ? `"${val.replace(/"/g, '""')}"`
         : val

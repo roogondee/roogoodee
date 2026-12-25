@@ -1,7 +1,10 @@
 // Verifies the admin session cookie's signature with Web Crypto, so the Edge
 // middleware can reject a forged cookie before any page renders. Must stay in
-// step with sign() in src/lib/auth.ts (HMAC-SHA256 of the user id, base64url,
-// first 32 characters) — tests/auth/session-edge.test.mts asserts that.
+// step with makeSessionValue()/parseSession() in src/lib/auth.ts: the value is
+// `userId.issuedAt.signature`, the signature is HMAC-SHA256 of
+// `userId.issuedAt` (base64url, first 32 characters), and it is refused once
+// older than SESSION_MAX_AGE_SECONDS — tests/auth/session-edge.test.mts
+// asserts that.
 // No Node imports here: this file is bundled into the Edge runtime.
 
 function toBase64Url(bytes: Uint8Array): string {
@@ -10,11 +13,22 @@ function toBase64Url(bytes: Uint8Array): string {
   return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 }
 
-export async function hasValidSessionSignature(raw: string, secret: string): Promise<boolean> {
+// Keep equal to SESSION_MAX_AGE_SECONDS in src/lib/auth.ts.
+export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7
+
+export async function hasValidSessionSignature(
+  raw: string,
+  secret: string,
+  now: number = Date.now(),
+): Promise<boolean> {
   if (!secret) return false
   const parts = raw.split('.')
-  if (parts.length !== 2 || !parts[0] || !parts[1]) return false
-  const [userId, sig] = parts
+  if (parts.length !== 3 || !parts[0] || !parts[2]) return false
+  const [id, issued, sig] = parts
+  if (!/^\d{1,12}$/.test(issued)) return false
+  const age = Math.floor(now / 1000) - Number(issued)
+  if (age < -300 || age > SESSION_MAX_AGE_SECONDS) return false
+  const userId = `${id}.${issued}`
   const key = await crypto.subtle.importKey(
     'raw',
     new TextEncoder().encode(secret),

@@ -9,6 +9,7 @@ import { checkAdviceRateLimit, clientIpFrom } from '@/lib/advice/rate-limit'
 import type { ToolExecutionContext, LeadAttribution } from '@/lib/agent/tools'
 import { isValidLocale, LOCALE_COOKIE, type LocaleCode } from '@/lib/i18n/config'
 import { workPermitReply, localizeSafetyReply } from '@/lib/workpermit/replies'
+import { notifyAnonymousChatCrisis } from '@/lib/line-notify'
 
 // POST /api/workpermit-chat — Work Permit renewal Q&A bot behind the
 // /foreign/workpermit Google Ads landing page. See src/lib/workpermit/prompt.ts
@@ -100,6 +101,7 @@ export async function POST(req: NextRequest) {
 
     let sessionId = typeof body.sessionId === 'string' ? body.sessionId : null
     let messages: Anthropic.MessageParam[] = []
+    let atSessionLimit = false
 
     if (sessionId) {
       const { data } = await supabaseAdmin
@@ -109,12 +111,7 @@ export async function POST(req: NextRequest) {
         .single()
       if (data && Array.isArray(data.messages)) {
         messages = data.messages as Anthropic.MessageParam[]
-        if (data.turn_count >= MAX_SESSION_TURNS) {
-          return NextResponse.json(
-            { error: 'session_limit', text: workPermitReply('sessionLimit', locale) },
-            { status: 200 }
-          )
-        }
+        atSessionLimit = data.turn_count >= MAX_SESSION_TURNS
       } else {
         sessionId = null
       }
@@ -129,6 +126,16 @@ export async function POST(req: NextRequest) {
 
     // ─── Safety layer — runs BEFORE the model, every turn. Never skip this. ───
     const result = triage(latestUserText)
+
+    // The turn cap is applied only after triage: a visitor at the cap who then
+    // describes an emergency still gets the fixed 1669/1323 reply, not "this
+    // conversation is full".
+    if (atSessionLimit && !result.hardcodedReply) {
+      return NextResponse.json(
+        { error: 'session_limit', text: workPermitReply('sessionLimit', locale) },
+        { status: 200 }
+      )
+    }
 
     let finalText: string
     let leadCaptured = false
@@ -167,12 +174,22 @@ export async function POST(req: NextRequest) {
           messages,
         })
 
-        messages.push({ role: 'assistant', content: response.content })
-
         if (response.stop_reason !== 'tool_use') {
+          // A reply cut off at max_tokens can end in a tool_use block that
+          // never gets a tool_result. Stored like that, every later request
+          // in the session is rejected by the API, so only the text is kept.
           finalText = extractDisplayText(response.content)
+          const kept = response.content.filter(b => b.type !== 'tool_use')
+          messages.push({
+            role: 'assistant',
+            content: kept.length === response.content.length
+              ? response.content
+              : [{ type: 'text', text: finalText || '…' }],
+          })
           break
         }
+
+        messages.push({ role: 'assistant', content: response.content })
 
         const toolUses = response.content.filter(
           (b): b is Anthropic.ToolUseBlock => b.type === 'tool_use'
@@ -220,6 +237,11 @@ export async function POST(req: NextRequest) {
         .select('id')
         .single()
       sessionId = data?.id ?? null
+    }
+
+    // After the session is saved, so the notice can link to it.
+    if (result.flag) {
+      await notifyAnonymousChatCrisis({ surface: 'แชตต่ออายุใบอนุญาตทำงาน', flag: result.flag, sessionId })
     }
 
     return NextResponse.json({
