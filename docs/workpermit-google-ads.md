@@ -4,9 +4,9 @@
 `ADS_CONVERSIONS`** — see `docs/pillar-google-ads.md`'s prerequisite section,
 which this page's launch resolves for the `foreign` pillar specifically
 (other pillars still have zero conversions tracked). Audience is **employers
-and workers renewing under the 2569 special window** (มติ ครม. 14 กรกฎาคม
-2569 — ลาว/เมียนมา/เวียดนาม workers permitted until 11 ธันวาคม 2569 may
-renew 1 more year), not general `/foreign` B2B traffic — that stays on
+and workers renewing under the 29 ธันวาคม 2569 Cabinet resolution**
+(เมียนมา/ลาว/เวียดนาม workers whose permits expire 13 ก.พ. 2570 or 31 มี.ค.
+2570 may renew until 13 ก.พ. 2572), not general `/foreign` B2B traffic — that stays on
 `/foreign` and `/foreign/mou`.
 
 Code: `src/app/foreign/workpermit/page.tsx`,
@@ -27,10 +27,16 @@ Code: `src/app/foreign/workpermit/page.tsx`,
 | Final URL | `https://roogondee.com/foreign/workpermit` |
 | Status at build time | **Paused** until copy review + Step 0 conversion check below |
 
-This campaign is time-boxed: the renewal window closes **11 ธันวาคม 2569
-16.30 น.** Do not let it keep spending past that date — the offer stops
-existing. Set an end date on the campaign itself, not just a calendar
-reminder.
+This campaign is time-boxed: permits expire **13 ก.พ. 2570** (group 1) and
+**31 มี.ค. 2570** (group 2), each with a 45-day late-filing allowance. Set the
+campaign end date to 31 มี.ค. 2570; the page closes itself after 15 พ.ค. 2570
+(`src/lib/workpermit/deadline.ts`).
+
+**Never say filing is open** until the Interior and Labour ministry notices
+take effect: the start date was not announced as of 30 ธ.ค. 2569. Safe claims:
+who can renew, the two expiry dates, valid until 13 ก.พ. 2572, government fee
+1,900 บาท (excludes the checkup). Do not promise the checkup result will be
+accepted. The page and the bot follow the same limits.
 
 ## Keyword set
 
@@ -41,7 +47,7 @@ renewal-specific intent this deadline creates:
 "ตรวจสุขภาพแรงงานต่างด้าว"        "ใบรับรองแพทย์ต่างด้าว"
 "ตรวจสุขภาพ work permit"         "ตรวจสุขภาพ MOU"
 "ตรวจสุขภาพต่างด้าว สมุทรสาคร"    [ใบรับรองแพทย์ 2 ภาษา]
-"ต่อใบอนุญาตทำงาน 2569"          "ต่อ work permit แรงงานต่างด้าว"
+"ต่อใบอนุญาตทำงาน 2570"          "ต่อ work permit แรงงานต่างด้าว"
 "eworkpermit"                   "ต่ออายุใบอนุญาตทำงานคนต่างด้าว"
 [ตรวจสุขภาพต่อใบอนุญาตทำงาน]      [รพ. เชื่อมข้อมูลกรมการจัดหางาน]
 ```

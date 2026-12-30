@@ -53,7 +53,7 @@ export default function ForeignClient({ showWorkPermitBanner = false }: { showWo
           <span className="text-2xl">⏰</span>
           <div className="flex-1 text-sm">
             <span className="font-bold text-red-700">ประกาศสำคัญ — </span>
-            <span className="text-red-700/85">ต่ออายุใบอนุญาตทำงานแรงงานต่างด้าว ก่อนปิดระบบ 11 ธันวาคม 2569 ดูรายละเอียด →</span>
+            <span className="text-red-700/85">มติ ครม. 29 ธ.ค. 2569 แรงงานเมียนมา ลาว เวียดนาม ใบอนุญาตหมดอายุ 13 ก.พ. หรือ 31 มี.ค. 2570 ต่ออายุได้ถึง 13 ก.พ. 2572 ดูรายละเอียด →</span>
           </div>
         </Link>
       </section>
