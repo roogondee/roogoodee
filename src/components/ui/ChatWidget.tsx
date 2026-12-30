@@ -118,7 +118,7 @@ export default function ChatWidget() {
   if (pathname?.startsWith('/clinic') || pathname?.startsWith('/medical-certificate')) return null
 
   // Hide on the homepage while it opens with the inline work-permit chat
-  // (HomeWorkPermitHero, until 11 ธ.ค. 2569) — same reasoning as /advice: one
+  // (HomeWorkPermitHero, while a renewal round is open) — same reasoning as /advice: one
   // chat per page, and that one routes other-service questions itself.
   if (pathname === '/' && isWorkPermitWindowOpen()) return null
 

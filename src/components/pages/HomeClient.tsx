@@ -6,6 +6,7 @@ import { useTranslation } from '@/lib/i18n/context'
 import { formatDate } from '@/lib/i18n/format'
 import NavBar from '@/components/ui/NavBar'
 import FooterFull from '@/components/ui/FooterFull'
+import type { WorkPermitWindow } from '@/lib/workpermit/deadline'
 import HomeWorkPermitHero from '@/components/pages/HomeWorkPermitHero'
 import homepageImages from '@/config/homepage-images'
 import { SERVICE_IMAGES } from '@/config/service-images'
@@ -35,13 +36,13 @@ const SERVICE_COLORS: Record<string, string> = {
   mind: 'bg-violet-100 text-violet-700',
 }
 
-// workPermitDaysLeft is non-null only while the 2569 renewal window is open
+// workPermitRenewal is non-null only while a renewal round is open
 // (decided server-side in app/page.tsx) — that is what puts the campaign hero
 // + inline chat on top of the page.
-export default function HomeClient({ posts, news, workPermitDaysLeft = null }: {
+export default function HomeClient({ posts, news, workPermitRenewal = null }: {
   posts: Post[] | null
   news?: Post[] | null
-  workPermitDaysLeft?: number | null
+  workPermitRenewal?: WorkPermitWindow | null
 }) {
   const { locale, t } = useTranslation()
   const brand = locale === 'th' ? <>รู้ก่อน<span className="text-mint italic">ดี</span></> : <>RooGon<span className="text-mint italic">Dee</span></>
@@ -74,15 +75,15 @@ export default function HomeClient({ posts, news, workPermitDaysLeft = null }: {
     <main className="min-h-screen bg-cream">
       <NavBar />
 
-      {/* CAMPAIGN HERO — foreign-worker checkup for the 2569 work-permit
-          renewal, with the Q&A chat open right away. Only until 11 ธ.ค. 2569;
+      {/* CAMPAIGN HERO — foreign-worker checkup for the work-permit
+          renewal, with the Q&A chat open right away. Only while the round is open;
           the voucher hero below is what the page opens with after that. */}
-      {workPermitDaysLeft !== null && <HomeWorkPermitHero daysLeft={workPermitDaysLeft} />}
+      {workPermitRenewal !== null && <HomeWorkPermitHero renewal={workPermitRenewal} />}
 
       {/* HERO — voucher-quiz cards for every locale. Thai and Burmese get
           native copy; every other locale falls back to English so the
           primary conversion path is never blank or wrong-script. */}
-      <VoucherHero locale={locale} compact={workPermitDaysLeft !== null} />
+      <VoucherHero locale={locale} compact={workPermitRenewal !== null} />
 
       {/* MEDICAL CERTIFICATE — the QR verification system (cert.roogondee.com)
           is the selling point against certificates sold without an exam.
