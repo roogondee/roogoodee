@@ -3,7 +3,7 @@ import QRCode from 'qrcode'
 import { renderToBuffer } from '@react-pdf/renderer'
 import React from 'react'
 import { supabaseAdmin } from '@/lib/supabase'
-import { getSessionUser } from '@/lib/auth'
+import { getStaffUser } from '@/lib/auth'
 import { logLeadAccess, requestIp } from '@/lib/audit'
 import { buildTimeline } from '@/lib/lab/compare'
 import { LabReportPdf } from '@/lib/lab/pdf/LabReportPdf'
@@ -14,7 +14,7 @@ export const maxDuration = 60
 
 // GET /api/admin/lab/[id]/pdf?lang=th|en  — streams the signed PDF report.
 export async function GET(req: NextRequest, { params }: { params: { id: string } }) {
-  const me = await getSessionUser()
+  const me = await getStaffUser()
   if (!me) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
   const lang = req.nextUrl.searchParams.get('lang') === 'en' ? 'en' : 'th'

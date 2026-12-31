@@ -1,12 +1,12 @@
 'use client'
+import { ContactCard } from '@/components/ui/ContactCtas'
 import { Suspense } from 'react'
 import { useTranslation } from '@/lib/i18n/context'
-import { isWorkPermitQueueTight } from '@/lib/workpermit/deadline'
+import { isWorkPermitQueueTight, workPermitBadge, type WorkPermitWindow } from '@/lib/workpermit/deadline'
 import th from '@/lib/i18n/locales/th'
 import NavBar from '@/components/ui/NavBar'
 import FooterMinimal from '@/components/ui/FooterMinimal'
 import WorkPermitChat from '@/components/ui/WorkPermitChat'
-import WorkPermitLeadForm from '@/components/ui/WorkPermitLeadForm'
 import WorkPermitStickyBar from '@/components/ui/WorkPermitStickyBar'
 import CertPromoBanner from '@/components/ui/CertPromoBanner'
 import { HOSPITAL_ORIGIN } from '@/config/moved-to-hospital'
@@ -31,7 +31,7 @@ const faqJsonLd = {
 const pageJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'MedicalWebPage',
-  name: 'ต่ออายุใบอนุญาตทำงานแรงงานต่างด้าว 2569 — ตรวจสุขภาพที่ W Medical Hospital',
+  name: 'ต่ออายุใบอนุญาตทำงานแรงงานต่างด้าว ถึง 13 ก.พ. 2572 — ตรวจสุขภาพที่ W Medical Hospital',
   url: 'https://roogondee.com/foreign/workpermit',
   specialty: 'Occupational Medicine',
 }
@@ -53,7 +53,7 @@ function LineButton({ position, label, className = '' }: { position: string; lab
   )
 }
 
-export default function ForeignWorkPermitClient({ daysLeft }: { daysLeft: number }) {
+export default function ForeignWorkPermitClient({ renewal }: { renewal: WorkPermitWindow }) {
   const { t, locale } = useTranslation()
   const w = t.foreignWorkpermit
 
@@ -84,19 +84,13 @@ export default function ForeignWorkPermitClient({ daysLeft }: { daysLeft: number
   const DISEASES = [w.disease1, w.disease2, w.disease3, w.disease4, w.disease5, w.disease6]
   const NATIONALITIES = [w.nation1, w.nation2, w.nation3].map((label, i) => ({ flag: NATION_FLAGS[i], label }))
 
-  // The employer-facing eWorkPermit filing flow — distinct from the hospital
-  // checkup above. Health checkup is step 1 here; steps 2-9 happen on
-  // eworkpermit.doe.go.th, which we do not file on the employer's behalf.
+  // The employer-facing filing flow, as the 29 ธ.ค. 2569 Cabinet resolution
+  // lays it out. Only the checkup in step 2 is ours; we never file.
   const EMPLOYER_STEPS = [
     { num: '1', title: w.estep1Title, desc: w.estep1Desc },
     { num: '2', title: w.estep2Title, desc: w.estep2Desc },
     { num: '3', title: w.estep3Title, desc: w.estep3Desc },
     { num: '4', title: w.estep4Title, desc: w.estep4Desc },
-    { num: '5', title: w.estep5Title, desc: w.estep5Desc },
-    { num: '6', title: w.estep6Title, desc: w.estep6Desc },
-    { num: '7', title: w.estep7Title, desc: w.estep7Desc },
-    { num: '8', title: w.estep8Title, desc: w.estep8Desc },
-    { num: '9', title: w.estep9Title, desc: w.estep9Desc },
   ]
 
   const COMMON_MISTAKES = [w.mistake1, w.mistake2, w.mistake3]
@@ -113,12 +107,12 @@ export default function ForeignWorkPermitClient({ daysLeft }: { daysLeft: number
       <NavBar ctaHref="#cta" ctaLabel={w.navCta} />
 
       {/* Hero */}
-      <section className="pt-20 pb-10 px-6 md:px-20 bg-gradient-to-br from-amber-50 via-cream to-cream">
+      <section className="pt-20 md:pt-28 pb-10 px-6 md:px-20 bg-gradient-to-br from-amber-50 via-cream to-cream">
         <div className="max-w-3xl mx-auto">
           <div className="inline-flex items-center gap-2 bg-red-50 border border-red-200 text-red-600 px-4 py-2 rounded-full text-xs font-semibold mb-6">
-            {w.badgePrefix} {daysLeft} {w.badgeSuffix}
+            {workPermitBadge(w, renewal)}
           </div>
-          {isWorkPermitQueueTight(daysLeft) && (
+          {isWorkPermitQueueTight(renewal) && (
             <p className="text-xs md:text-sm text-amber-700 font-semibold mb-4 md:mb-5">
               {w.badgeQueueNote}
             </p>
@@ -173,6 +167,7 @@ export default function ForeignWorkPermitClient({ daysLeft }: { daysLeft: number
           <div className="bg-amber-50 border border-amber-200 rounded-2xl p-6 space-y-3 text-sm text-rtext leading-relaxed">
             <p>{w.whyPara1}</p>
             <p>{w.whyPara2}</p>
+            <a href="https://www.doe.go.th/prd/assets/upload/files/alien_th/55751f674d516083c7a629aa6e1ad982.pdf#page=8" target="_blank" rel="noopener noreferrer" className="inline-block font-semibold underline underline-offset-2">{w.doeRosterLink}</a>
             <p className="text-xs text-muted">{w.whyNote}</p>
           </div>
         </div>
@@ -232,13 +227,13 @@ export default function ForeignWorkPermitClient({ daysLeft }: { daysLeft: number
         </div>
       </section>
 
-      {/* Employer's 9-step eWorkPermit flow */}
+      {/* Employer's filing flow */}
       <section className="py-16 md:py-24 px-6 md:px-20 bg-forest">
         <div className="max-w-5xl mx-auto">
           <p className="text-xs font-bold tracking-widest uppercase text-leaf mb-3">{w.employerLabel}</p>
           <h2 className="font-display text-3xl md:text-4xl text-white mb-3">{w.employerTitle}</h2>
           <p className="text-white/60 text-sm md:text-base mb-10 max-w-2xl">{w.employerDesc}</p>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
             {EMPLOYER_STEPS.map(s => (
               <div key={s.num} className="bg-white/5 border border-white/10 rounded-2xl p-5">
                 <div className="flex items-start gap-3">
@@ -268,7 +263,7 @@ export default function ForeignWorkPermitClient({ daysLeft }: { daysLeft: number
       <section id="lead-form" className="py-16 md:py-24 px-6 md:px-20 bg-gradient-to-br from-amber-50 via-cream to-cream scroll-mt-20">
         <div className="max-w-xl mx-auto">
           <Suspense fallback={<div className="bg-white rounded-3xl p-10 shadow-xl text-center text-muted text-sm">...</div>}>
-            <WorkPermitLeadForm />
+            <ContactCard placement="workpermit_form" service="foreign" />
           </Suspense>
         </div>
       </section>
@@ -313,7 +308,7 @@ export default function ForeignWorkPermitClient({ daysLeft }: { daysLeft: number
       {/* Final CTA */}
       <section id="cta" className="py-16 px-6 md:px-20 bg-cream scroll-mt-20">
         <div className="max-w-2xl mx-auto text-center">
-          <h2 className="font-display text-3xl md:text-4xl text-forest mb-2">{w.ctaTitlePrefix} {daysLeft} {w.ctaTitleSuffix}</h2>
+          <h2 className="font-display text-3xl md:text-4xl text-forest mb-2">{renewal.phase === 'late' ? w.ctaTitleGrace : `${w.ctaTitlePrefix} ${renewal.daysLeft} ${w.ctaTitleSuffix}`}</h2>
           <p className="text-muted mb-8">{w.ctaDesc}</p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <CallButton position="final_cta" label={w.ctaCallLabel} />

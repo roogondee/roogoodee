@@ -1,6 +1,6 @@
 import { supabaseAdmin } from '@/lib/supabase'
 import Link from 'next/link'
-import { getSessionUser } from '@/lib/auth'
+import { requireStaffPage } from '@/lib/auth'
 import { redirect } from 'next/navigation'
 
 const SERVICE_LABELS: Record<string, string> = {
@@ -45,8 +45,7 @@ export default async function ChatsPage({
 }: {
   searchParams: { service?: string; has_lead?: string }
 }) {
-  const me = await getSessionUser()
-  if (!me) redirect('/admin/login')
+  const me = await requireStaffPage()
 
   let query = supabaseAdmin
     .from('chat_sessions')

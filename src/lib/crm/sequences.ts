@@ -53,6 +53,21 @@ export async function stopEnrollments(contactId: string): Promise<void> {
     .eq('status', 'active')
 }
 
+// The callers the comment above promises. Until these existed nothing ever
+// called stopEnrollments, so a customer who had replied, booked or blocked
+// the OA kept receiving the AI follow-ups.
+export async function stopEnrollmentsForLineUsers(lineUserIds: string[]): Promise<void> {
+  const ids = Array.from(new Set(lineUserIds.filter(Boolean)))
+  if (ids.length === 0) return
+  const { data } = await supabaseAdmin.from('crm_contacts').select('id').in('line_user_id', ids)
+  for (const c of data ?? []) await stopEnrollments(c.id as string)
+}
+
+export async function stopEnrollmentsForLead(leadId: string): Promise<void> {
+  const { data } = await supabaseAdmin.from('leads').select('contact_id').eq('id', leadId).maybeSingle()
+  if (data?.contact_id) await stopEnrollments(data.contact_id as string)
+}
+
 const SYSTEM = `คุณเป็นแอดมินเพจสุขภาพ "รู้ก่อนดี (รู้งี้)" คุยกับลูกค้าทางแชตแบบเป็นกันเอง สั้น กระชับ ไม่ขายตรงเกินไป
 เขียนข้อความติดตามภาษาไทย 1-3 ประโยค ไม่ใช้คำการันตี (เช่น 100%, หายขาด) ไม่ตัดสินรูปร่าง ลงท้ายชวนคุยต่อได้แบบไม่กดดัน
 ส่งคืนเฉพาะข้อความที่จะส่งให้ลูกค้า ไม่ต้องมีคำอธิบายอื่น`
@@ -92,6 +107,9 @@ export async function runDueEnrollments(limit = 30): Promise<{ sent: number; fai
     .select('id, contact_id, sequence_id, current_step')
     .eq('status', 'active')
     .lte('next_run_at', nowIso)
+    // Oldest first. Without an order, the same rows could fill the batch on
+    // every run and starve everyone behind them.
+    .order('next_run_at', { ascending: true })
     .limit(limit)
 
   let sent = 0, failed = 0, completed = 0
@@ -113,7 +131,16 @@ export async function runDueEnrollments(limit = 30): Promise<{ sent: number; fai
 
     const text = await renderMessage(step, contact as CrmContact)
     const result = await sendToContact(contact as CrmContact, text)
-    if (!result.success) { failed++; continue }
+    if (!result.success) {
+      // Try again tomorrow rather than on the next run: a contact who blocked
+      // the OA fails forever, and left "due" it both paid for a fresh AI
+      // draft every run and held one of the batch's slots.
+      await supabaseAdmin.from('nurture_enrollments')
+        .update({ next_run_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString() })
+        .eq('id', row.id)
+      failed++
+      continue
+    }
     sent++
 
     const nextIndex = row.current_step + 1

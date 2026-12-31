@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
-import { getSessionUser } from '@/lib/auth'
+import { getStaffUser } from '@/lib/auth'
 import { logLeadAccess } from '@/lib/audit'
 
 const VALID_ACTIONS = new Set(['reassign', 'mark_contacted', 'snooze', 'mark_lost'])
@@ -13,7 +13,7 @@ interface BulkPayload {
 }
 
 export async function POST(req: NextRequest) {
-  const me = await getSessionUser()
+  const me = await getStaffUser()
   if (!me) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const body = await req.json() as BulkPayload

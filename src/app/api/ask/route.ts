@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server'
 import Anthropic from '@anthropic-ai/sdk'
 import { supabaseAdmin } from '@/lib/supabase'
 import { CHATBOT_MODEL, CHAT_OUTPUT_CONFIG, responseText } from '@/lib/chatbot/anthropic'
+import { checkRateLimit, clientIp } from '@/lib/rate-limit'
 
 const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
 
@@ -33,6 +34,9 @@ function detectService(q: string): string {
 
 export async function POST(req: Request) {
   try {
+    if (!checkRateLimit('ask', clientIp(req), 8, 5 * 60 * 1000).allowed) {
+      return NextResponse.json({ error: 'ส่งคำขอถี่เกินไป กรุณารอสักครู่แล้วลองใหม่' }, { status: 429 })
+    }
     const { question } = await req.json()
     if (!question || typeof question !== 'string' || question.trim().length < 5) {
       return NextResponse.json({ error: 'กรุณาพิมพ์คำถามให้ครบถ้วน' }, { status: 400 })
@@ -57,7 +61,10 @@ export async function POST(req: Request) {
         question: q,
         answer,
         service,
-        published: true,
+        // Not public until someone has read it: a visitor's health question
+        // can carry a name or phone number, and they did not agree to have
+        // it shown on /ask. Publish by setting qa_posts.published = true.
+        published: false,
       })
     } catch {
       // Table doesn't exist yet — silently continue

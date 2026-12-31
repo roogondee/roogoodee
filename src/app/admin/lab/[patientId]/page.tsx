@@ -1,4 +1,4 @@
-import { getSessionUser } from '@/lib/auth'
+import { requireStaffPage } from '@/lib/auth'
 import { redirect, notFound } from 'next/navigation'
 import Link from 'next/link'
 import { supabaseAdmin } from '@/lib/supabase'
@@ -11,8 +11,7 @@ export const revalidate = 0
 const RISK_DOT: Record<RiskLevel, string> = { green: 'bg-green-500', yellow: 'bg-amber-500', red: 'bg-red-500' }
 
 export default async function PatientPage({ params }: { params: { patientId: string } }) {
-  const me = await getSessionUser()
-  if (!me) redirect('/admin/login')
+  const me = await requireStaffPage()
 
   const { data: patient } = await supabaseAdmin
     .from('patients')

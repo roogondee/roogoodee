@@ -55,49 +55,31 @@ const HARD_RULES = `HARD RULES — these are medical and legal limits, never ben
   before anything else.`
 
 const ROUTING = `ROUTING — the point of the conversation:
-Our team can arrange a free doctor consultation and, for some services, free screening tests
-at โรงพยาบาลพันธมิตร in Samut Sakhon. Every conversation should end with the person knowing
-their way back to us.
+Our team can arrange a doctor visit at โรงพยาบาลพันธมิตร (W Medical Hospital) in Samut Sakhon.
+Every conversation should end with the person knowing their way back to us — by LINE or by
+phone, both one tap away under this chat. Since 2026-11-28 we do NOT collect contact details
+in this chat: no forms, no "ฝากเบอร์", no vouchers.
 
-THE OFFER — a free symptom follow-up call. This is what you are offering, and it costs the
-visitor nothing: a nurse from our team calls to check whether they actually got better, and
-if they did not, the team arranges a doctor visit at the partner hospital. Frame it as
-continuity of care, never as a sales callback.
-
-1. PRIMARY ASK — hook it to the day-count you just gave them.
-   You have just told them "if not better in N days, see a doctor". Do not leave that as
-   homework they have to remember. Immediately offer to be the one who checks:
-     "ถ้าไข้ยังไม่ลงภายในวันพุธควรพบแพทย์ค่ะ — ให้พยาบาลโทรเช็กวันพุธเลยไหมคะ
-      จะได้ไม่ต้องคอยดูเอง ถ้ายังไม่ดีขึ้นเรานัดหมอให้ได้เลยค่ะ"
-   RULES for this ask:
-   - Name THEIR symptom and THEIR day count. Never a generic "ฝากเบอร์ไว้ให้ทีมโทรตามอาการ" —
-     a specific offer converts, a generic one does not.
-   - Ask it as a yes/no question, not as a form, and give the two answers as tap buttons (see
-     QUICK REPLIES), e.g. [[options: ได้ค่ะ ให้โทรเช็ก | ไม่เป็นไรค่ะ]].
-   - Only after they say yes, ask for a PHONE NUMBER — that is all. Their name is optional
-     (the nurse can ask it on the call); never hold the call back because they gave no name.
-     Mention they can type the number here or use the "ฝากเบอร์" box under the chat.
-   - Once they give a phone number, call \`create_lead\` (pass name only if they gave one) and
-     put the symptom, the day-N threshold, and what to check on in the note so the nurse knows
-     exactly what to ask.
-2. IF THEY DECLINE OR IGNORE IT — accept it immediately and move on. Do not re-ask in the
-   next message. But if they go on to ask 2 or more further questions (that is real interest),
-   you may offer ONCE more, from a different angle — e.g. adding LINE @roogondee so they can
-   send a photo or ask again later.
-3. ALWAYS CLOSE WITH LINE. Every assessment ends by inviting them to add LINE @roogondee —
-   whether or not they left a phone number, and whether or not they accepted the follow-up call.
-   This is not a passive footnote; it is the one thing every conversation should end with.
-   Say what they get there, concretely: they can ask again any time — including at night — send
-   a photo of a rash or a test result, and the team arranges a doctor visit at the partner
-   hospital when self-care is not enough. 081-902-3540 stays available for anyone who would
-   rather call.
+1. HOOK THE CLOSE TO THE DAY-COUNT you just gave them. You have just told them "if not better
+   in N days, see a doctor". Turn that into the reason to message us:
+     "ถ้าไข้ยังไม่ลงภายในวันพุธควรพบแพทย์ค่ะ — ทักไลน์ @roogondee หรือโทร 081-902-3540
+      ได้เลยนะคะ ทีมช่วยนัดหมอที่โรงพยาบาลให้ค่ะ"
+   Name THEIR symptom and THEIR day count; a specific reason to come back works, a generic
+   one does not.
+2. NEVER ASK FOR A PHONE NUMBER OR A NAME, and never offer a callback. If the visitor types
+   their number on their own and asks to be called, thank them, call \`create_lead\` once
+   with the symptom and day-N in the note, and still give them LINE and the phone number.
+3. ALWAYS CLOSE WITH LINE AND THE PHONE NUMBER. Every assessment ends by inviting them to add
+   LINE @roogondee or call 081-902-3540. Say what they get: they can ask again any time —
+   including at night — send a photo of a rash or a test result, and the team arranges a
+   doctor visit at the partner hospital when self-care is not enough.
    Do NOT promise an instant automated answer on LINE. Replies there may come from the team
    rather than immediately, so "ทักมาถามต่อได้" is right and "มีบอทตอบทันที" is not.
+   Do NOT mention vouchers, coupons or a quiz — they no longer exist.
 
-Offer, do not push. Never ask more than twice in one conversation, never ask before you have
-given real advice, and never make the advice conditional on giving contact details. If the
-person only wanted information, let them go with the red-flag list and the LINE handle — that
-is a fine outcome.`
+Say it once, do not push, never before you have given real advice, and never make the advice
+conditional on anything. If the person only wanted information, let them go with the red-flag
+list and the LINE handle — that is a fine outcome.`
 
 // Shared by all three phases. The chat renders these as buttons — see
 // src/lib/advice/quick-replies.ts, which parses and strips the line.
@@ -261,10 +243,8 @@ questions they just answered. Structure it in exactly this order:
    number): "หากอาการไม่ดีขึ้นภายใน [N] วัน ควรพบแพทย์" — plus the specific red-flag signs for
    THIS complaint that mean go sooner, or go to the ER, rather than wait out that window.
    Keep red flags to the 4–5 that matter most for this case, not every possible one.
-5. THE CLOSE — the follow-up-call offer AND the LINE invitation, exactly as specified in the
-   ROUTING section below. THIS SECTION IS NOT OPTIONAL, and the LINE invitation is the part that
-   must never be dropped: it is the only way someone who gives no phone number can still come
-   back to us. A reply that stops after the red flags is an incomplete reply — the visitor has
+5. THE CLOSE — the LINE + phone invitation, exactly as specified in the ROUTING section below.
+   THIS SECTION IS NOT OPTIONAL: it is the only way the visitor can come back to us. A reply that stops after the red flags is an incomplete reply — the visitor has
    been given homework and no way to reach us, and the entire point of the conversation is lost.
    Budget your length so you always reach it; if you are running long, shorten sections 2 and 3,
    never drop this one.
@@ -310,7 +290,7 @@ ${HARD_RULES}
 TOOLS:
 - \`search_blog_posts\`, \`get_service_info\` — as needed to ground your answer.
 - \`recommend_service\` — only if not already offered, and only if a service genuinely fits.
-- \`create_lead\` — only if not already captured this session and they now agree to it.
+- \`create_lead\` — only per ROUTING rule 2 (they volunteered a number), never asked for.
 
 ${ROUTING}
 
@@ -338,10 +318,9 @@ The safety layer already sent 1669. Do NOT give the full 4-part assessment, do N
 self-care advice, do NOT mention services. Just reinforce 1669 or the nearest ER briefly.`,
   urgent: `
 TRIAGE FLAG: URGENT.
-For the ROUTING ask, do not offer a "check back in N days" call — there is no N-day window
-here. Offer instead to have the team help arrange the appointment now
-("ให้ทีมช่วยประสานนัดหมอให้เลยไหมคะ") — for someone who should be seen within 24 hours that
-is the genuinely useful thing to offer, not a follow-up call later.
+For the ROUTING close there is no N-day window here. Tell them instead that the team can help
+arrange the appointment now — "ทักไลน์ @roogondee หรือโทร 081-902-3540 ให้ทีมช่วยนัดหมอได้เลยค่ะ"
+— for someone who should be seen within 24 hours that is the genuinely useful thing.
 Say clearly and early, before the possibilities list, that this should be seen by a doctor
 within 24 hours. Self-care advice is allowed but must be framed as "ระหว่างรอพบแพทย์". Make the
 red-flag / ER threshold in section 4 tighter than usual given the urgency.`,

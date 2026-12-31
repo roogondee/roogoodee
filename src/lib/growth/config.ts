@@ -22,6 +22,12 @@ export const VISIT_CONVERSION_SERVICES: readonly (Service | 'medcert' | 'clinic'
 // visit is reported as a generic "Clinic Visit" with no pillar attached.
 export const NAMED_IN_AD_EVENTS: readonly Service[] = ['glp1', 'ckd', 'foreign']
 
+// Quiz completions are reported to Meta and TikTok for every pillar (the ad
+// sets optimise on them), but for these three the score tier is left out: an
+// "urgent" mind tier means a self-harm answer, and a risk tier for std or dna
+// is a health inference about a named, hashed-phone person.
+export const AD_SENSITIVE_SERVICES: ReadonlySet<string> = new Set(['std', 'mind', 'dna'])
+
 // Relative weight sent as the visit's value — the face value of the free
 // screening voucher (FBS+HbA1c 500฿), used uniformly so no pillar looks more
 // valuable to bidding than we can justify. Replace with real per-visit

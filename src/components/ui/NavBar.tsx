@@ -2,13 +2,18 @@
 import Link from 'next/link'
 import { useTranslation } from '@/lib/i18n/context'
 import LanguageSwitcher from './LanguageSwitcher'
+import ContactCtas from './ContactCtas'
+import { hospitalLink } from '@/lib/contact'
+import { track } from '@/lib/analytics/track'
 
 interface NavBarProps {
   ctaHref?: string
   ctaLabel?: string
 }
 
-export default function NavBar({ ctaHref = '/contact', ctaLabel }: NavBarProps) {
+// With no ctaHref the button is a tracked call button (contact_call_click),
+// the site-wide default since the lead forms were retired on 2026-11-28.
+export default function NavBar({ ctaHref, ctaLabel }: NavBarProps) {
   const { locale, t } = useTranslation()
   const label = ctaLabel || `💬 ${t.common.consultFree}`
 
@@ -62,12 +67,25 @@ export default function NavBar({ ctaHref = '/contact', ctaLabel }: NavBarProps) 
         <Link href="/ask" className="hover:text-forest transition-colors">{t.common.askExpert}</Link>
         <Link href="/blog" className="hover:text-forest transition-colors">{t.common.articles}</Link>
         <Link href="/news" className="hover:text-forest transition-colors">{t.common.news}</Link>
+        <a
+          href={hospitalLink('nav')}
+          target="_blank"
+          rel="noopener"
+          onClick={() => track('hospital_site_click', { placement: 'nav' })}
+          className="hover:text-forest transition-colors"
+        >
+          {t.nav.hospital}
+        </a>
       </div>
       <div className="flex items-center gap-2">
         <LanguageSwitcher />
-        <Link href={ctaHref} className="bg-forest text-white px-4 md:px-6 py-2 md:py-2.5 rounded-full text-xs md:text-sm font-semibold hover:bg-sage transition-all hover:-translate-y-0.5 hover:shadow-lg">
-          {label}
-        </Link>
+        {ctaHref ? (
+          <Link href={ctaHref} className="bg-forest text-white px-4 md:px-6 py-2 md:py-2.5 rounded-full text-xs md:text-sm font-semibold hover:bg-sage transition-all hover:-translate-y-0.5 hover:shadow-lg">
+            {label}
+          </Link>
+        ) : (
+          <ContactCtas placement="nav" variant="nav" />
+        )}
       </div>
     </nav>
   )

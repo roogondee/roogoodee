@@ -1,6 +1,6 @@
 import { supabaseAdmin } from '@/lib/supabase'
 import { NextRequest, NextResponse } from 'next/server'
-import { getSessionUser, requestIp } from '@/lib/auth'
+import { getStaffUser, requestIp } from '@/lib/auth'
 import { logLeadAccess } from '@/lib/audit'
 import { markLeadVisited } from '@/lib/growth/visit'
 
@@ -8,7 +8,7 @@ interface RouteParams { params: { code: string } }
 
 // GET — look up voucher by code with associated lead
 export async function GET(_req: NextRequest, { params }: RouteParams) {
-  const me = await getSessionUser()
+  const me = await getStaffUser()
   if (!me) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const code = decodeURIComponent(params.code).trim().toUpperCase()
@@ -27,7 +27,7 @@ export async function GET(_req: NextRequest, { params }: RouteParams) {
 
 // POST — mark voucher as redeemed
 export async function POST(req: NextRequest, { params }: RouteParams) {
-  const me = await getSessionUser()
+  const me = await getStaffUser()
   if (!me) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const code = decodeURIComponent(params.code).trim().toUpperCase()

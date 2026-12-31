@@ -1,4 +1,5 @@
 import { supabaseAdmin } from '@/lib/supabase'
+import { requireStaffPage } from '@/lib/auth'
 
 export const revalidate = 60
 
@@ -39,6 +40,7 @@ function pct(n: number, d: number): string {
 }
 
 export default async function AnalyticsPage() {
+  await requireStaffPage()
   const [{ data: allLeads }, { data: allVouchers }, { data: last30Leads }] = await Promise.all([
     supabaseAdmin.from('leads').select('id, service, status, lead_tier, utm_source, created_at').order('created_at', { ascending: false }).limit(2000),
     supabaseAdmin.from('vouchers').select('id, service, redeemed_at, expires_at').limit(2000),

@@ -13,7 +13,7 @@ import {
   classifyMessage,
   crisisResponse,
   type SafetyFlag,
-} from '@/lib/mind/safety'
+} from '../mind/safety.ts'
 
 // emergency → call 1669 now, do NOT let the model answer
 // urgent    → model answers, but must tell them to be seen within 24h
@@ -35,18 +35,23 @@ export interface TriageResult {
 const EMERGENCY_PATTERNS: RegExp[] = [
   // Cardiac — chest pain, especially radiating
   /เจ็บหน้าอก|แน่นหน้าอก|จุกหน้าอก|เจ็บ.{0,6}อก.{0,10}ร้าว|ปวดร้าวไปแขน|ปวดร้าวไปกราม/,
-  /\bchest pain\b|\bheart attack\b|\bcrushing chest\b/i,
+  // The everyday ways people actually type it: "ปวดหน้าอก", "เจ็บอก",
+  // "แน่นอก", "เจ็บตรงหน้าอกด้านซ้าย". ("แน่นอก" is not "แน่นอน".)
+  /(เจ็บ|ปวด|แน่น|จุก)(ตรง|ที่|บริเวณ|กลาง|แถว)?(หน้า)?อก(?!ไก่)/,
+  /\bchest pain\b|\bheart attack\b|\bcrushing chest\b|\bchest tightness\b/i,
   // Stroke — FAST
-  /ปากเบี้ยว|หน้าเบี้ยว|พูดไม่ชัด|พูดไม่ออก|แขนขาอ่อนแรง|อ่อนแรงครึ่งซีก|ชาครึ่งซีก|ชาครึ่งตัว|มองเห็นภาพซ้อนเฉียบพลัน/,
+  /ปากเบี้ยว|หน้าเบี้ยว|พูดไม่ชัด|พูดไม่ออก|แขนขาอ่อนแรง|(แขน|ขา|มือ)(ซ้าย|ขวา|ข้างเดียว|ข้างหนึ่ง)อ่อนแรง|อ่อนแรงครึ่งซีก|ชาครึ่งซีก|ชาครึ่งตัว|มองเห็นภาพซ้อนเฉียบพลัน/,
   /\bstroke\b|\bface droop\b|\bslurred speech\b|\bweak(ness)? on one side\b/i,
   // Airway / breathing
   /หายใจไม่ออก|หายใจไม่ทัน|หายใจลำบาก|หอบเหนื่อยมาก|หายใจติดขัด|ริมฝีปากเขียว|ตัวเขียว/,
-  /\bcan'?t breathe\b|\btrouble breathing\b|\bgasping\b/i,
+  /หายใจไม่อิ่ม|หายใจไม่สะดวก|หายใจไม่ค่อยออก|เหนื่อยหอบ|หอบมาก|หยุดหายใจ/,
+  /\bcan'?t breathe\b|\bcan ?not breathe\b|\bnot breathing\b|\btrouble breathing\b|\bgasping\b/i,
   // Consciousness / seizure
-  /หมดสติ|ไม่รู้สึกตัว|เรียกไม่ตื่น|ปลุกไม่ตื่น|ชักเกร็ง|ชักกระตุก|เป็นลมแล้วไม่ฟื้น/,
+  /หมดสติ|ไม่รู้สึกตัว|เรียกไม่ตื่น|ปลุกไม่ตื่น|ชักเกร็ง|ชักกระตุก|ชักอยู่|กำลังชัก|ชักไม่หยุด|เป็นลมแล้วไม่ฟื้น/,
   /\bunconscious\b|\bpassed out\b|\bseizure\b|\bconvuls/i,
   // Major bleeding
   /เลือดออกไม่หยุด|เลือดไหลไม่หยุด|ตกเลือด|อาเจียนเป็นเลือด|ไอเป็นเลือด|ถ่ายเป็นเลือดสด/,
+  /(อ้วก|อาเจียน|ไอ)(ออกมา)?เป็นเลือด/,
   /\bbleeding (won'?t|doesn'?t) stop\b|\bvomiting blood\b|\bcoughing up blood\b/i,
   // Anaphylaxis
   /แพ้ยารุนแรง|แพ้อาหารรุนแรง|หน้าบวมปากบวม|ปากบวมลิ้นบวม|คอบวมหายใจ|ลมพิษทั้งตัว.{0,12}หายใจ/,
@@ -65,6 +70,7 @@ const EMERGENCY_PATTERNS: RegExp[] = [
   /\bpoison(ed|ing)?\b|\bsnake ?bite\b|\boverdosed?\b|\bod'?d\b/i,
   // Obstetric
   /ท้อง.{0,10}เลือดออก(มาก|ไม่หยุด)|ตั้งครรภ์.{0,12}(ปวดท้องรุนแรง|เลือดออก)|เด็กไม่ดิ้น/,
+  /(ลูก|เด็ก|ทารก)(ในท้อง|ในครรภ์)?(ไม่ดิ้น|ดิ้นน้อยลง)/,
   // Paediatric
   /(ทารก|เด็กเล็ก|ลูก).{0,15}(ชัก|ตัวเขียว|ซึมมาก|ไม่ดูดนม|ไข้สูงแล้วชัก)/,
 ]

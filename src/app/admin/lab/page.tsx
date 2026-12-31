@@ -1,4 +1,4 @@
-import { getSessionUser } from '@/lib/auth'
+import { requireStaffPage } from '@/lib/auth'
 import { redirect } from 'next/navigation'
 import { supabaseAdmin } from '@/lib/supabase'
 import PatientSearch from '@/components/admin/lab/PatientSearch'
@@ -6,8 +6,7 @@ import PatientSearch from '@/components/admin/lab/PatientSearch'
 export const revalidate = 0
 
 export default async function LabHomePage() {
-  const me = await getSessionUser()
-  if (!me) redirect('/admin/login')
+  const me = await requireStaffPage()
 
   // Pending reports patients submitted themselves via /lab/upload — staff must
   // verify and confirm these before the patient can see the result.

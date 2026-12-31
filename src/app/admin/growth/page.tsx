@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { supabaseAdmin } from '@/lib/supabase'
+import { requireStaffPage } from '@/lib/auth'
 import {
   buildBuckets, totals, sourceBreakdown, reviewStats, referralStats,
   type ReportLead, type ReportVoucher, type ReportSpend, type ReportReferral, type BucketRow,
@@ -60,6 +61,7 @@ function Stat({ label, value, hint }: { label: string; value: string | number; h
 }
 
 export default async function GrowthPage({ searchParams }: { searchParams: { days?: string } }) {
+  await requireStaffPage()
   const days = PERIODS.includes(Number(searchParams.days)) ? Number(searchParams.days) : 30
   const since = Date.now() - days * 24 * 60 * 60 * 1000
   const sinceIso = new Date(since).toISOString()

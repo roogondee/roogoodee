@@ -1,6 +1,6 @@
 """
 roogondee: line_richmenu.py
-รู้ก่อนดี (RuGonDee) — สร้าง + ติดตั้ง LINE OA rich menu ชี้เข้า LIFF quiz
+รู้ก่อนดี (RuGonDee) — สร้าง + ติดตั้ง LINE OA rich menu (ทักแชท / โทร / เว็บ / โรงพยาบาล / แผนที่)
 
 Compose ภาพเมนู 2500x1686 (Pillow + Sarabun) แล้วติดตั้งผ่าน Messaging API:
   1. POST /v2/bot/richmenu                 สร้าง rich menu object (6 ปุ่ม)
@@ -11,7 +11,6 @@ Required env:
   LINE_CHANNEL_ACCESS_TOKEN     Messaging API token ของ @roogondee (ไม่ต้องใช้ตอน dry run)
 
 Optional env:
-  LIFF_QUIZ_ID                  default 2009899374-SVD8xJEn (LIFF app "roogondee Quiz")
   RICHMENU_DRY_RUN=1            compose ภาพ + JSON แล้วเซฟไว้ที่ /tmp ไม่ยิง API
   RICHMENU_CLEANUP=1            หลังตั้ง default สำเร็จ ลบ rich menu ตัวเก่าที่เหลือทิ้ง
 """
@@ -25,7 +24,6 @@ import requests
 from PIL import Image, ImageDraw, ImageFont
 
 LINE_TOKEN   = os.environ.get("LINE_CHANNEL_ACCESS_TOKEN", "").strip()
-LIFF_QUIZ_ID = os.environ.get("LIFF_QUIZ_ID", "2009899374-SVD8xJEn").strip()
 DRY_RUN      = os.environ.get("RICHMENU_DRY_RUN", "0") == "1"
 CLEANUP      = os.environ.get("RICHMENU_CLEANUP", "0") == "1"
 
@@ -42,59 +40,67 @@ COLS, ROWS = 3, 2
 CELL_W, CELL_H = W // COLS, H // ROWS  # 833 x 843
 
 
-def liff_url(service: str | None, medium: str = "richmenu") -> str:
-    base = f"https://liff.line.me/{LIFF_QUIZ_ID}"
-    params = f"utm_source=line&utm_medium={medium}"
-    if service:
-        return f"{base}?service={service}&{params}"
-    return f"{base}?{params}"
+SITE = "https://roogondee.com"
+HOSPITAL_SITE = "https://www.2uhospital.com"
+CALL_TEL = "tel:0819023540"
+MAPS_DIRECTIONS = "https://www.google.com/maps/dir/?api=1&destination=13.6286116,100.3551941"
 
 
-# ปุ่มเรียง ซ้าย→ขวา บน→ล่าง — ตัวแรกคือ hero (หน้าเลือกครบ 8 บริการ)
-# mens/dna/foreign ไม่มีปุ่มตรง แต่เข้าถึงได้ผ่านหน้าเลือกของปุ่ม hero
+def site_url(path: str, campaign: str) -> str:
+    return f"{SITE}{path}?utm_source=line&utm_medium=richmenu&utm_campaign={campaign}"
+
+
+# ปุ่มเรียง ซ้าย→ขวา บน→ล่าง — ตัวแรกคือ hero
+# 2026-12-25: เลิกพาไปแบบทดสอบ/คูปองแล้ว (ตามการตัดสินใจ 2026-11-28 ใน CLAUDE.md)
+# เมนูเหลือแค่ ทักแชท / โทร / เว็บ / โรงพยาบาล / แผนที่ — ไม่อ้างว่าตรวจฟรี
+# จนกว่า W Medical จะยืนยันว่ายังให้ฟรีโดยไม่มีคูปอง
 BUTTONS: list[dict] = [
     {
-        "title":    "เช็คสุขภาพฟรี",
-        "subtitle": "แบบประเมิน 2 นาที รับ voucher",
+        "title":    "ทักแชทปรึกษา",
+        "subtitle": "พิมพ์ถามทีมงานได้เลย",
         "hero":     True,
         "bg":       (27, 67, 50),      # forest
         "accent":   (82, 183, 136),    # mint
-        "action":   {"type": "uri", "uri": liff_url(None), "label": "เช็คสุขภาพฟรี"},
+        "action":   {"type": "message", "text": "สวัสดีค่ะ ขอปรึกษาทีมงานหน่อยค่ะ", "label": "ทักแชท"},
     },
     {
-        "title":    "GLP-1 ลดน้ำหนัก",
-        "subtitle": "ตรวจเบาหวานฟรี 500฿",
+        "title":    "โทรหาเรา",
+        "subtitle": "081-902-3540",
         "bg":       (240, 253, 244),
         "accent":   (27, 67, 50),
-        "action":   {"type": "uri", "uri": liff_url("glp1"), "label": "GLP-1"},
+        "action":   {"type": "uri", "uri": CALL_TEL, "label": "โทร"},
     },
     {
-        "title":    "ตรวจ STD ลับ 100%",
-        "subtitle": "HIV+ซิฟิลิสฟรี รู้ผล 1 ชม.",
+        "title":    "บริการทั้งหมด",
+        "subtitle": "ดูรายละเอียดบนเว็บ",
         "bg":       (236, 244, 248),
         "accent":   (28, 67, 79),
-        "action":   {"type": "uri", "uri": liff_url("std"), "label": "STD"},
+        "action":   {"type": "uri", "uri": site_url("/", "services"), "label": "บริการ"},
     },
     {
-        "title":    "สุขภาพผู้หญิง",
-        "subtitle": "ปรึกษาสูตินรีแพทย์ฟรี",
+        "title":    "ปรึกษาอาการ",
+        "subtitle": "ผู้ช่วยแนะนำเบื้องต้น",
         "bg":       (253, 242, 248),
         "accent":   (157, 23, 77),
-        "action":   {"type": "uri", "uri": liff_url("women"), "label": "Women"},
+        "action":   {"type": "uri", "uri": site_url("/advice", "advice"), "label": "อาการ"},
     },
     {
-        "title":    "สุขภาพใจ",
-        "subtitle": "ปรึกษานักจิตวิทยาฟรี",
+        "title":    "โรงพยาบาล",
+        "subtitle": "W Medical Hospital",
         "bg":       (245, 243, 255),
         "accent":   (91, 33, 182),
-        "action":   {"type": "uri", "uri": liff_url("mind"), "label": "Mind"},
+        "action":   {
+            "type": "uri",
+            "uri": f"{HOSPITAL_SITE}/th?utm_source=roogondee&utm_medium=line&utm_campaign=richmenu",
+            "label": "โรงพยาบาล",
+        },
     },
     {
-        "title":    "ปรึกษาทีมงาน",
-        "subtitle": "ทักแชทได้เลย ฟรี ไม่ตัดสิน",
+        "title":    "แผนที่",
+        "subtitle": "นำทางไปโรงพยาบาล",
         "bg":       (255, 251, 235),
         "accent":   (146, 64, 14),
-        "action":   {"type": "message", "text": "สวัสดีค่ะ ขอปรึกษาทีมงานหน่อยค่ะ", "label": "ปรึกษา"},
+        "action":   {"type": "uri", "uri": MAPS_DIRECTIONS, "label": "แผนที่"},
     },
 ]
 
@@ -153,7 +159,7 @@ def compose_image() -> Image.Image:
         cx = (x0 + x1) // 2
         if btn.get("hero"):
             # แถบ badge บนสุด
-            badge_text = "ฟรี ไม่มีค่าใช้จ่าย"
+            badge_text = "ปรึกษาทาง LINE"
             bb = draw.textbbox((0, 0), badge_text, font=fonts["hero_badge"])
             bw, bh = bb[2] - bb[0], bb[3] - bb[1]
             badge_box = (cx - bw // 2 - 36, y0 + pad + 70, cx + bw // 2 + 36, y0 + pad + 70 + bh + 44)
@@ -191,8 +197,8 @@ def build_richmenu_object() -> dict:
     return {
         "size": {"width": W, "height": H},
         "selected": True,                      # เปิดเมนูค้างไว้เป็น default ตอนเข้าแชท
-        "name": "roogondee-liff-quiz-v1",
-        "chatBarText": "เมนู | เช็คสุขภาพฟรี",
+        "name": "roogondee-contact-v2",
+        "chatBarText": "โทร / ทักแชท",
         "areas": areas,
     }
 
@@ -238,7 +244,7 @@ def cleanup_old(keep_id: str):
 # ─── MAIN ─────────────────────────────────────────────────────────────────────
 
 def main():
-    print(f"line_richmenu: LIFF={LIFF_QUIZ_ID} dry_run={DRY_RUN} cleanup={CLEANUP}")
+    print(f"line_richmenu: dry_run={DRY_RUN} cleanup={CLEANUP}")
     menu = build_richmenu_object()
     img = compose_image()
 

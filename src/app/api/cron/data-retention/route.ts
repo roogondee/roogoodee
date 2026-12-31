@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
 import { logLeadAccess } from '@/lib/audit'
+import { isCronAuthorized } from '@/lib/cron-auth'
 
 // Spec §8.1: "Data retention — ลบ lead ที่ไม่ convert ภายใน 2 ปี"
 // Customers (status='customer') are retained for business records.
@@ -8,11 +9,7 @@ import { logLeadAccess } from '@/lib/audit'
 const RETENTION_YEARS = 2
 
 export async function GET(req: NextRequest) {
-  const auth = req.headers.get('authorization') || ''
-  const vercelCron = req.headers.get('x-vercel-cron')
-  const secret = process.env.CRON_SECRET
-  const isAuthorized = !!vercelCron || (secret && auth === `Bearer ${secret}`)
-  if (!isAuthorized) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  if (!isCronAuthorized(req)) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const cutoff = new Date()
   cutoff.setFullYear(cutoff.getFullYear() - RETENTION_YEARS)

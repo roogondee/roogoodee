@@ -1,6 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { useTranslation } from '@/lib/i18n/context'
+import { FooterContactLinks } from './ContactCtas'
 
 export default function FooterFull() {
   const { locale, t } = useTranslation()
@@ -43,8 +44,7 @@ export default function FooterFull() {
         <div>
           <h4 className="text-white text-xs font-bold tracking-widest uppercase mb-4 md:mb-5">{t.home.footerContact}</h4>
           <ul className="space-y-2 text-sm text-white/45">
-            <li>LINE: @roogondee</li>
-            <li>📞 081-902-3540</li>
+            <FooterContactLinks />
             <li>roogondee.com</li>
             <li><Link href="/clinic" className="hover:text-white transition-colors">{t.common.samutsakhon}</Link></li>
           </ul>

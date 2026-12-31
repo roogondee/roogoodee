@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { checkRateLimit, clientIp } from '@/lib/rate-limit'
 
 export const runtime = 'nodejs'
 export const maxDuration = 15
@@ -48,6 +49,10 @@ export async function OPTIONS(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const origin = req.headers.get('origin')
   const headers = corsHeaders(origin)
+
+  if (!checkRateLimit('booking', clientIp(req), 6, 10 * 60 * 1000).allowed) {
+    return NextResponse.json({ error: 'ส่งคำขอถี่เกินไป กรุณารอสักครู่แล้วลองใหม่' }, { status: 429, headers })
+  }
 
   let body: BookingPayload
   try {

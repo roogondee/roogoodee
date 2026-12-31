@@ -1,11 +1,11 @@
 'use client'
+import { ContactCard } from '@/components/ui/ContactCtas'
 import { Suspense } from 'react'
 import Link from 'next/link'
 import { useTranslation } from '@/lib/i18n/context'
 import th from '@/lib/i18n/locales/th'
 import NavBar from '@/components/ui/NavBar'
 import FooterMinimal from '@/components/ui/FooterMinimal'
-import HealthProgramLeadForm from '@/components/ui/HealthProgramLeadForm'
 import { track, trackHealthProgramCallClick, trackHealthProgramLineClick } from '@/lib/analytics/track'
 
 const PHONE_TEL = 'tel:0819023540'
@@ -80,7 +80,7 @@ export default function ForeignHealthProgramClient() {
     <main className="min-h-screen bg-cream pb-20 md:pb-0">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(pageJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
-      <NavBar ctaHref="#lead-form" ctaLabel={h.stickyLabel} />
+      <NavBar />
 
       {/* Hero */}
       <section className="min-h-[70vh] flex items-center pt-20 pb-10 px-6 md:px-20 bg-gradient-to-br from-amber-50 via-cream to-cream">
@@ -236,7 +236,7 @@ export default function ForeignHealthProgramClient() {
       <section id="lead-form" className="py-16 md:py-24 px-6 md:px-20 bg-white scroll-mt-20">
         <div className="max-w-2xl mx-auto">
           <Suspense fallback={<div className="bg-white rounded-3xl shadow-xl p-10 text-center text-muted">...</div>}>
-            <HealthProgramLeadForm />
+            <ContactCard placement="healthprogram_form" service="foreign" />
           </Suspense>
         </div>
       </section>

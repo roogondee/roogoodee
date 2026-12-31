@@ -1,6 +1,6 @@
 import { supabaseAdmin } from '@/lib/supabase'
 import Link from 'next/link'
-import { getSessionUser } from '@/lib/auth'
+import { requireStaffPage } from '@/lib/auth'
 import { redirect, notFound } from 'next/navigation'
 
 const SERVICE_LABELS: Record<string, string> = {
@@ -30,8 +30,7 @@ interface AnthropicMessage {
 export const revalidate = 0
 
 export default async function ChatDetail({ params }: { params: { id: string } }) {
-  const me = await getSessionUser()
-  if (!me) redirect('/admin/login')
+  const me = await requireStaffPage()
 
   const { data: session } = await supabaseAdmin
     .from('chat_sessions')

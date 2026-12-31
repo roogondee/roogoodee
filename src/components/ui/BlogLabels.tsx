@@ -1,6 +1,8 @@
 'use client'
 import Link from 'next/link'
 import { useTranslation } from '@/lib/i18n/context'
+import ContactCtas from './ContactCtas'
+import type { Service } from '@/types'
 
 export function BlogHeader() {
   const { t } = useTranslation()
@@ -66,11 +68,7 @@ export function BlogPostCTA({ service }: { service: string }) {
     <div className="mt-8 bg-gradient-to-br from-forest to-sage rounded-2xl p-7 md:p-8 text-white text-center">
       <h3 className="font-display text-xl md:text-2xl mb-2">{t.blog.needMoreConsult}</h3>
       <p className="text-white/70 text-sm mb-5">{t.blog.needMoreConsultDesc}</p>
-      <div className="flex flex-col sm:flex-row gap-2 justify-center">
-        <Link href={`/contact?service=${service}`} className="bg-white text-forest px-7 py-3 rounded-full font-bold text-sm hover:bg-cream transition-all">
-          📝 {t.common.consultFree}
-        </Link>
-      </div>
+      <ContactCtas placement="blog_post" service={service as Service} dark showHospital className="max-w-md mx-auto" />
     </div>
   )
 }
@@ -137,9 +135,6 @@ export function BlogServiceCTA({ service }: { service: string }) {
       <div className="flex flex-col sm:flex-row gap-2">
         <Link href={SERVICE_PAGES[service]} className="flex-1 text-center border-2 border-forest text-forest font-semibold text-sm py-2.5 rounded-full hover:bg-forest hover:text-white transition-all">
           {t.blog.viewService} {SERVICE_LABELS[service]} →
-        </Link>
-        <Link href={`/contact?service=${service}`} className="flex-1 text-center bg-forest text-white font-semibold text-sm py-2.5 rounded-full hover:bg-sage transition-all">
-          📝 {t.common.consultFree}
         </Link>
       </div>
     </div>
