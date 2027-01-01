@@ -6,6 +6,7 @@ import type { Metadata } from 'next'
 import ShareButtons from '@/components/ui/ShareButtons'
 import NavBar from '@/components/ui/NavBar'
 import MediaBlock from '@/components/ui/MediaBlock'
+import ArticleShortVideo from '@/components/ui/ArticleShortVideo'
 import ArticleQuiz from '@/components/quiz/ArticleQuiz'
 import CertPromoBanner from '@/components/ui/CertPromoBanner'
 import { hospitalUrlFor } from '@/config/moved-to-hospital'
@@ -119,11 +120,29 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
     inLanguage: 'th',
   }
 
+  // Daily summary clip (scripts/daily_video.py) — VideoObject lets Google show it in video results
+  const videoLd = post.short_video_url
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'VideoObject',
+        name: post.video_script?.youtube_title || post.title,
+        description: post.meta_desc || post.excerpt || post.title,
+        thumbnailUrl: post.image_url ? [post.image_url] : [],
+        uploadDate: post.video_created_at || post.published_at || '',
+        contentUrl: post.short_video_url,
+        ...(post.video_script?.render?.duration
+          ? { duration: `PT${Math.round(post.video_script.render.duration)}S` }
+          : {}),
+        inLanguage: 'th',
+      }
+    : null
+
   const tool = SERVICE_TOOLS[post.service]
 
   return (
     <main className="min-h-screen bg-cream">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      {videoLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(videoLd) }} />}
 
       <NavBar ctaHref={`/contact?service=${post.service}`} />
 
@@ -157,6 +176,10 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
 
         {/* Tool inline CTA (before article) */}
         {tool && <BlogAssessBefore href={tool.href} icon={tool.icon} label={tool.label} />}
+
+        {post.short_video_url && (
+          <ArticleShortVideo src={post.short_video_url} poster={post.image_url} slug={post.slug} service={post.service} />
+        )}
 
         {/* Article content */}
         <div className="article-body" dangerouslySetInnerHTML={{ __html: post.content || '' }} />
