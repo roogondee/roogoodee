@@ -12,6 +12,9 @@ export interface Post {
   meta_desc: string
   image_url: string
   video_url?: string
+  short_video_url?: string | null
+  video_script?: { youtube_title?: string; render?: { duration?: number; tts?: string } } | null
+  video_created_at?: string | null
   status: 'draft' | 'published'
   created_at: string
   published_at: string

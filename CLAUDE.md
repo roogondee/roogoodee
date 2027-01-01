@@ -57,6 +57,10 @@ Full guide: `docs/system-integration.md`. The hospital site (`roogondee/wmedical
 - **Red lines — MUST NOT be relaxed**: visit events carry only sha256 phone hashes (never name/HN/phone/drug/diagnosis); no match → nothing stored, and a visit never creates a lead; unsigned events rejected. Normalisation (`+66 81-234-5678` → `0812345678` → sha256 `9cb4de46…93f5`) is shared by three repos and asserted by a test vector in each — change all or none.
 - `leads.phone_sha256` is a generated column (migration `add_phone_sha256_to_leads.sql`) — apply it **before** setting the secret.
 
+## Daily video (2026-12-21)
+Full guide: `docs/daily-video.md`. Cron `daily_video.yml` 10:00 BKK (after autopost): newest published post without a clip (skips `dna`/`mind`) → Claude script (5 scenes, 45-60 s) → `scripts/video_render.py` (Pillow frames + TTS + ffmpeg, 1080x1920, subtitles burnt in) → bucket `videos` → `posts.short_video_url` (shown by `ArticleShortVideo` above the article body + `VideoObject` JSON-LD; `posts.video_url` stays the 16:9 cover slot) → `scripts/social_publish.py` to YouTube/Facebook/Instagram/TikTok, each skipped when its secrets are unset, results in `social_posts` (unique per post+platform, so re-runs never double-post). TTS: `GOOGLE_TTS_API_KEY` else free edge-tts else silent. A platform failure is reported in the team summary but never fails the run (same lesson as "FB cron ปิดชั่วคราว"). Migration `create_daily_video.sql` applied 2026-12.
+- **Red lines — MUST NOT be relaxed**: clips are education only — no drug names (brand or generic), no price, no "ฟรี"/voucher/code, no overclaim; checked in `daily_video.py` `_check()` before rendering. Every clip carries the not-a-diagnosis line and is labelled AI/synthetic where the platform has a field (`containsSyntheticMedia`, `is_aigc`).
+
 ## Quiz funnel
 - `src/lib/quiz/questions.ts` — question definitions per service
 - `src/components/quiz/QuizRunner.tsx` — runner; multi-select uses `toggleMulti(q, value)`
@@ -143,6 +147,7 @@ Webhook handlers stay platform-specific (signature, event shape, send-reply API)
 - `docs/clinic-launch-checklist.md` — Step-by-step launch checklist for the `/clinic` campaigns on Google and Meta: what to confirm with W Medical first (hours, accepted schemes, Business Profile link), env vars, account setup, an end-to-end test on a phone (including cleaning up the test rows), week-one monitoring and stop conditions.
 - `docs/counter-sop.md` — One-page Thai guide for the counter and phone staff: what the `MC-`/`CL-` website ref code is, the three ways it arrives, where to record a visit (cert admin field, `/admin/redeem`, or the lead pipeline), what never to do (never require a code), and common problems.
 - `src/config/moved-to-hospital.ts` — blog posts that now live on www.2uhospital.com (301 + sitemap exclusion); add a slug only after the hospital article is live. See Recent decisions 2026-11-13.
+- `docs/daily-video.md` — Daily short video + social autopost: what runs, content red lines, secrets per platform (YouTube/FB/IG/TikTok), manual run, tables.
 - `docs/workpermit-google-ads.md` — Google Ads brief for `/foreign/workpermit` (the 2569 work-permit renewal campaign): keyword set + negatives, tracking template, conversion actions (`workpermit_*` → `ads_conversion_Contact_Us_1`), offline import query for `source in ('workpermit-landing','workpermit-chat')`, ad-policy notes (never imply free), sales SOP.
 
 ## FB Page Stories (daily autopost)

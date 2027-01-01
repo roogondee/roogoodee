@@ -1,0 +1,90 @@
+name: 🎬 RuGonDee Daily Video
+
+# One short vertical clip per day from the newest article → on the article page
+# + YouTube Shorts / Facebook / Instagram / TikTok (each only when its secrets are
+# set). Runs one hour after autopost (09:00 BKK). Setup: docs/daily-video.md
+
+on:
+  schedule:
+    - cron: "0 3 * * *"   # 03:00 UTC = 10:00 Bangkok ทุกวัน
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: "ทำคลิปจากบทความนี้ (เว้นว่าง = บทความล่าสุดที่ยังไม่มีคลิป) — ถ้ามีคลิปแล้วจะโพสต์ซ้ำเฉพาะช่องที่ยังไม่สำเร็จ"
+        required: false
+        default: ""
+      platforms:
+        description: "ช่องทาง คั่นด้วย comma"
+        required: false
+        default: "youtube,facebook,instagram,tiktok"
+      dry_run:
+        description: "ทำคลิปอย่างเดียว ไม่อัปโหลด ไม่โพสต์ (ดาวน์โหลดได้จาก Artifacts)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: daily-video
+  cancel-in-progress: false
+
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: 📦 Install ffmpeg + Python deps
+        run: |
+          command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          pip install -r requirements.txt
+
+      - name: 🎬 Make + publish today's clip
+        env:
+          ANTHROPIC_API_KEY:        ${{ secrets.ANTHROPIC_API_KEY }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SECRET:          ${{ secrets.SUPABASE_SECRET }}
+          SITE_URL:                 ${{ secrets.SITE_URL }}
+          REVALIDATE_SECRET:        ${{ secrets.REVALIDATE_SECRET }}
+          # voice-over (optional — without it the free edge-tts voice is used)
+          GOOGLE_TTS_API_KEY:       ${{ secrets.GOOGLE_TTS_API_KEY }}
+          # platforms (each optional — unset = skipped, team posts by hand)
+          YT_CLIENT_ID:             ${{ secrets.YT_CLIENT_ID }}
+          YT_CLIENT_SECRET:         ${{ secrets.YT_CLIENT_SECRET }}
+          YT_REFRESH_TOKEN:         ${{ secrets.YT_REFRESH_TOKEN }}
+          FB_PAGE_ID:               ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_ACCESS_TOKEN:     ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          FB_APP_ID:                ${{ secrets.FB_APP_ID }}
+          FB_APP_SECRET:            ${{ secrets.FB_APP_SECRET }}
+          IG_USER_ID:               ${{ secrets.IG_USER_ID }}
+          IG_PAGE_ACCESS_TOKEN:     ${{ secrets.IG_PAGE_ACCESS_TOKEN }}
+          TIKTOK_CLIENT_KEY:        ${{ secrets.TIKTOK_CLIENT_KEY }}
+          TIKTOK_CLIENT_SECRET:     ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          TIKTOK_REFRESH_TOKEN:     ${{ secrets.TIKTOK_REFRESH_TOKEN }}
+          TIKTOK_PRIVACY:           ${{ vars.TIKTOK_PRIVACY }}
+          # team summary
+          DISCORD_WEBHOOK_URL:       ${{ secrets.DISCORD_WEBHOOK_URL }}
+          SLACK_WEBHOOK_URL:         ${{ secrets.SLACK_WEBHOOK_URL }}
+          LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
+          LINE_TARGET_ID:            ${{ secrets.LINE_TARGET_ID }}
+          # run options
+          VIDEO_POST_SLUG:  ${{ inputs.slug }}
+          VIDEO_PLATFORMS:  ${{ inputs.platforms || 'youtube,facebook,instagram,tiktok' }}
+          VIDEO_DRY_RUN:    ${{ inputs.dry_run && '1' || '0' }}
+          VIDEO_OUT:        ${{ runner.temp }}/rgd-video/clip.mp4
+        run: python scripts/daily_video.py
+
+      # The clip is kept for 14 days so the team can post it by hand to any
+      # channel without an API (LINE VOOM, TikTok before audit, …)
+      - name: 📎 Keep the clip
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: clip-${{ github.run_id }}
+          path: ${{ runner.temp }}/rgd-video/clip.mp4
+          retention-days: 14
+          if-no-files-found: ignore
