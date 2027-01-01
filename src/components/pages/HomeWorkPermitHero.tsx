@@ -1,18 +1,18 @@
 'use client'
+import { ContactCard } from '@/components/ui/ContactCtas'
 import { Suspense } from 'react'
 import Link from 'next/link'
 import { useTranslation } from '@/lib/i18n/context'
-import { isWorkPermitQueueTight } from '@/lib/workpermit/deadline'
+import { isWorkPermitQueueTight, workPermitBadge, type WorkPermitWindow } from '@/lib/workpermit/deadline'
 import WorkPermitChat from '@/components/ui/WorkPermitChat'
-import WorkPermitLeadForm from '@/components/ui/WorkPermitLeadForm'
 import WorkPermitStickyBar from '@/components/ui/WorkPermitStickyBar'
 import { trackWorkPermitCallClick, trackWorkPermitLineClick } from '@/lib/analytics/track'
 
-// Campaign hero for the homepage while the 2569 work-permit renewal window is
+// Campaign hero for the homepage while a work-permit renewal round is
 // open (see src/lib/workpermit/deadline.ts). Sits ABOVE the regular voucher
 // hero, which stays in place underneath so the other seven pillars are still
-// one scroll away. Rendered only when page.tsx passes a non-null daysLeft —
-// after 11 ธ.ค. 2569 the homepage goes back to the voucher hero on its own.
+// one scroll away. Rendered only when page.tsx passes a non-null window —
+// after the round closes the homepage goes back to the voucher hero on its own.
 //
 // The chat is the point of this section: the same WorkPermitChat that lives on
 // /foreign/workpermit (fixed FACTS block, no invented dates or fees), placed so
@@ -25,13 +25,13 @@ const PHONE_TEL = 'tel:0819023540'
 const LINE_URL = 'https://line.me/ti/p/@roogondee'
 const POSITION = 'home_hero'
 
-export default function HomeWorkPermitHero({ daysLeft }: { daysLeft: number }) {
+export default function HomeWorkPermitHero({ renewal }: { renewal: WorkPermitWindow }) {
   const { t } = useTranslation()
   const w = t.foreignWorkpermit
   const h = t.home
 
   const KEY_DATES = [
-    { label: w.dateLabel1, value: w.dateValue1 },
+    { label: w.dateLabel2, value: w.dateValue2 },
     { label: w.dateLabel3, value: w.dateValue3 },
     { label: w.dateLabel5, value: w.dateValue5 },
   ]
@@ -39,7 +39,7 @@ export default function HomeWorkPermitHero({ daysLeft }: { daysLeft: number }) {
   return (
     <section
       id="workpermit"
-      className="pt-20 md:pt-24 pb-10 md:pb-16 px-6 md:px-20 bg-gradient-to-br from-forest via-sage to-mint relative overflow-hidden"
+      className="pt-20 md:pt-32 pb-10 md:pb-16 px-6 md:px-20 bg-gradient-to-br from-forest via-sage to-mint relative overflow-hidden"
     >
       <div className="absolute top-20 right-10 w-96 h-96 bg-white/5 rounded-full blur-3xl" />
       <div className="absolute bottom-0 left-0 w-80 h-80 bg-mint/20 rounded-full blur-3xl" />
@@ -49,9 +49,9 @@ export default function HomeWorkPermitHero({ daysLeft }: { daysLeft: number }) {
         <div>
           <div className="inline-flex items-center gap-2 bg-red-500/90 text-white px-4 py-2 rounded-full text-xs md:text-sm font-semibold mb-5 md:mb-6 shadow-lg">
             <span className="w-2 h-2 bg-white rounded-full animate-pulse" />
-            {w.badgePrefix} {daysLeft} {w.badgeSuffix}
+            {workPermitBadge(w, renewal)}
           </div>
-          {isWorkPermitQueueTight(daysLeft) && (
+          {isWorkPermitQueueTight(renewal) && (
             <p className="text-xs md:text-sm text-amber-200 font-semibold mb-4 md:mb-5">
               {w.badgeQueueNote}
             </p>
@@ -109,14 +109,10 @@ export default function HomeWorkPermitHero({ daysLeft }: { daysLeft: number }) {
           <Suspense fallback={<div className="bg-white rounded-3xl p-10 shadow-xl text-center text-muted text-sm">...</div>}>
             <WorkPermitChat surface="home" />
           </Suspense>
-          {/* Until now the homepage offered only LINE and a phone number, so an
-              employer with fifty workers and a worker booking for himself
-              arrived as the same undifferentiated lead. The three-field version
-              asks for the headcount, which is the answer that tells them apart
-              and the one the callback needs to quote a price. */}
+          {/* Was a three-field callback form; call / LINE only since 2026-11-28. */}
           <div className="mt-4">
             <Suspense fallback={<div className="bg-white rounded-3xl p-8 shadow-xl text-center text-muted text-sm">...</div>}>
-              <WorkPermitLeadForm compact position="home_hero" />
+              <ContactCard placement="home_wp_form" service="foreign" compact />
             </Suspense>
           </div>
 

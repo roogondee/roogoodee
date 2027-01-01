@@ -7,7 +7,6 @@ type Props = {
   src: string
   poster?: string | null
   slug: string
-  service: string
 }
 
 /**
@@ -16,7 +15,7 @@ type Props = {
  * screen so a 9:16 clip never fills a desktop page. Engagement only — the
  * play event is not an Ads conversion.
  */
-export default function ArticleShortVideo({ src, poster, slug, service }: Props) {
+export default function ArticleShortVideo({ src, poster, slug }: Props) {
   const fired = useRef(false)
   return (
     <section className="mb-8 rounded-2xl border border-mint/20 bg-white p-4 sm:p-5 flex flex-col sm:flex-row items-center gap-4 sm:gap-6">
@@ -30,7 +29,8 @@ export default function ArticleShortVideo({ src, poster, slug, service }: Props)
         onPlay={() => {
           if (fired.current) return
           fired.current = true
-          track('article_video_play', { slug, service })
+          // no service param: std/mind/dna never go into event params (CLAUDE.md 2026-11-28)
+          track('article_video_play', { slug })
         }}
       />
       <div className="text-center sm:text-left">

@@ -17,6 +17,8 @@ interface EncryptedEnvelope {
   tag: string
 }
 
+let warnedNoKey = false
+
 function getKey(): Buffer | null {
   const raw = process.env.ENCRYPTION_KEY
   if (!raw) return null
@@ -46,7 +48,16 @@ export function hashIdentityDoc(doc: string): string {
 
 export function encryptJson(value: unknown): unknown {
   const key = getKey()
-  if (!key) return value // fail-open for local/dev
+  if (!key) {
+    // Fail-open so local/dev works without a key. In production that means
+    // sensitive results are being stored unencrypted, so say so loudly
+    // (once per instance) instead of silently.
+    if (process.env.NODE_ENV === 'production' && !warnedNoKey) {
+      warnedNoKey = true
+      console.error('encryptJson: ENCRYPTION_KEY is not set — sensitive fields are being stored UNENCRYPTED')
+    }
+    return value
+  }
 
   const iv = randomBytes(IV_LENGTH)
   const cipher = createCipheriv(ALG, key, iv)

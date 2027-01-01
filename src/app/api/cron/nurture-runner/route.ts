@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { runDueEnrollments } from '@/lib/crm/sequences'
+import { isCronAuthorized } from '@/lib/cron-auth'
 
 export const runtime = 'nodejs'
 export const maxDuration = 60
@@ -8,11 +9,7 @@ export const maxDuration = 60
 // honouring channel rules + PDPA consent (see sendToContact). Stop conditions
 // (reply / booking / opt-out) are applied elsewhere via stopEnrollments().
 export async function GET(req: NextRequest) {
-  const auth = req.headers.get('authorization') || ''
-  const vercelCron = req.headers.get('x-vercel-cron')
-  const secret = process.env.CRON_SECRET
-  const isAuthorized = !!vercelCron || (secret && auth === `Bearer ${secret}`)
-  if (!isAuthorized) {
+  if (!isCronAuthorized(req)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 

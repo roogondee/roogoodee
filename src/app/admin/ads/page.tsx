@@ -1,5 +1,5 @@
 import { supabaseAdmin } from '@/lib/supabase'
-import { getSessionUser } from '@/lib/auth'
+import { requireStaffPage } from '@/lib/auth'
 import { redirect } from 'next/navigation'
 import AdDraftActions from '@/components/admin/AdDraftActions'
 
@@ -31,8 +31,7 @@ export default async function AdsAdminPage({
 }: {
   searchParams: { status?: string; service?: string }
 }) {
-  const me = await getSessionUser()
-  if (!me) redirect('/admin/login')
+  const me = await requireStaffPage()
 
   const filterStatus  = searchParams.status  || 'draft'
   const filterService = searchParams.service || 'all'

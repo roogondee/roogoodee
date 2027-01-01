@@ -7,7 +7,6 @@ import ShareButtons from '@/components/ui/ShareButtons'
 import NavBar from '@/components/ui/NavBar'
 import MediaBlock from '@/components/ui/MediaBlock'
 import ArticleShortVideo from '@/components/ui/ArticleShortVideo'
-import ArticleQuiz from '@/components/quiz/ArticleQuiz'
 import CertPromoBanner from '@/components/ui/CertPromoBanner'
 import { hospitalUrlFor } from '@/config/moved-to-hospital'
 import { BlogPostCTA, BlogShareLabel, BlogAskMore, BlogRelatedTitle, BlogAssessBefore, BlogBreadcrumb, BlogServiceCTA } from '@/components/ui/BlogLabels'
@@ -63,16 +62,11 @@ const SERVICE_PAGES: Record<string, string> = {
   std: '/std', glp1: '/glp1', ckd: '/ckd', foreign: '/foreign',
   mens: '/mens', women: '/women', mind: '/mind', dna: '/dna',
 }
-// Verticals without a calculator point at their quiz instead.
+// Only verticals with a calculator get this box (the quiz is retired).
 const SERVICE_TOOLS: Record<string, { href: string; label: string; icon: string }> = {
   std:     { href: '/tools#prep', label: 'ทำ PrEP Risk Quiz', icon: '🔴' },
   glp1:    { href: '/tools#bmi', label: 'คำนวณ BMI & GLP-1', icon: '💉' },
   ckd:     { href: '/tools#egfr', label: 'คำนวณ eGFR (CKD)', icon: '🫘' },
-  foreign: { href: '/contact?service=foreign', label: 'ขอใบเสนอราคา B2B', icon: '📋' },
-  mens:    { href: '/quiz/mens', label: 'ทำแบบประเมินสุขภาพชาย', icon: '🧔' },
-  women:   { href: '/quiz/women', label: 'ทำแบบประเมินสุขภาพเพศหญิง', icon: '🌸' },
-  mind:    { href: '/quiz/mind', label: 'ทำแบบประเมินสุขภาพใจ', icon: '🧠' },
-  dna:     { href: '/quiz/dna', label: 'ประเมินเคส DNA ฟรี', icon: '🧬' },
 }
 
 export default async function BlogPostPage({ params }: { params: { slug: string } }) {
@@ -144,7 +138,7 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       {videoLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(videoLd) }} />}
 
-      <NavBar ctaHref={`/contact?service=${post.service}`} />
+      <NavBar />
 
       <article className="pt-24 md:pt-28 pb-16 md:pb-24 max-w-3xl mx-auto px-6">
         <BlogBreadcrumb service={post.service} />
@@ -178,14 +172,13 @@ export default async function BlogPostPage({ params }: { params: { slug: string 
         {tool && <BlogAssessBefore href={tool.href} icon={tool.icon} label={tool.label} />}
 
         {post.short_video_url && (
-          <ArticleShortVideo src={post.short_video_url} poster={post.image_url} slug={post.slug} service={post.service} />
+          <ArticleShortVideo src={post.short_video_url} poster={post.image_url} slug={post.slug} />
         )}
 
         {/* Article content */}
         <div className="article-body" dangerouslySetInnerHTML={{ __html: post.content || '' }} />
 
         {/* Inline lite quiz — auto-embedded for all articles based on service */}
-        <ArticleQuiz service={post.service} slug={post.slug} articleTitle={post.title} />
 
         <BlogServiceCTA service={post.service} />
 

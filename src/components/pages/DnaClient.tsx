@@ -1,4 +1,5 @@
 'use client'
+import ContactCtas from '@/components/ui/ContactCtas'
 import Link from 'next/link'
 import PillarHeroImage from '@/components/ui/PillarHeroImage'
 import { useTranslation } from '@/lib/i18n/context'
@@ -55,9 +56,7 @@ export default function DnaClient() {
         </div>
         <div className="flex items-center gap-3">
           <LanguageSwitcher />
-          <Link href="/quiz/dna" className="bg-forest text-white px-5 py-2 rounded-full text-xs font-semibold hover:bg-sage transition-all">
-            {t.common.consultFree}
-          </Link>
+          <ContactCtas placement="nav" service="dna" variant="nav" />
         </div>
       </nav>
 
@@ -74,9 +73,7 @@ export default function DnaClient() {
             {t.dna.heroDesc}
           </p>
           <div className="flex flex-col sm:flex-row gap-3">
-            <Link href="/quiz/dna" className="flex items-center justify-center gap-2 bg-forest text-white px-8 py-4 rounded-full text-sm font-semibold hover:bg-sage transition-all shadow-lg">
-              {t.dna.ctaConsult}
-            </Link>
+            <ContactCtas placement="hero" service="dna" className="sm:flex-[2]" />
             <a href="https://line.me/ti/p/@roogondee" target="_blank" rel="noopener noreferrer" className="flex items-center justify-center gap-2 border-2 border-sky-300 text-sky-700 px-7 py-4 rounded-full text-sm font-semibold hover:bg-sky-50 transition-all">
               {t.dna.ctaLine}
             </a>
@@ -195,12 +192,7 @@ export default function DnaClient() {
           <h2 className="font-display text-3xl md:text-4xl text-forest mb-4">{t.dna.ctaTitle}</h2>
           <p className="text-muted mb-8">{t.dna.ctaDesc}</p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Link href="/quiz/dna" className="bg-forest text-white px-8 py-4 rounded-full text-sm font-bold hover:bg-sage transition-all shadow-lg">
-              {t.dna.ctaConsult}
-            </Link>
-            <a href="https://line.me/ti/p/@roogondee" target="_blank" rel="noopener noreferrer" className="bg-[#06C755] text-white px-8 py-4 rounded-full text-sm font-bold hover:bg-[#00B04B] transition-all">
-              {t.common.lineConsultFree}
-            </a>
+            <ContactCtas placement="cta" service="dna" showHospital className="w-full max-w-md" />
           </div>
         </div>
       </section>

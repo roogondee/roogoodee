@@ -1,7 +1,7 @@
 import { unstable_cache } from 'next/cache'
 import { createClient } from '@supabase/supabase-js'
 import HomeClient from '@/components/pages/HomeClient'
-import { daysUntilWorkPermitDeadline, isWorkPermitWindowOpen } from '@/lib/workpermit/deadline'
+import { workPermitWindow } from '@/lib/workpermit/deadline'
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -39,11 +39,11 @@ const getHomePosts = unstable_cache(
 export default async function Home() {
   const { posts, news } = await getHomePosts()
 
-  // While the 2569 work-permit renewal window is open the homepage leads with
+  // While a work-permit renewal round is open the homepage leads with
   // that campaign (countdown + inline Q&A chat). Computed here, not in the
   // client, so the switch-over is decided by server time — and since the render
   // is per-request now, it flips the moment the window closes.
-  const workPermitDaysLeft = isWorkPermitWindowOpen() ? daysUntilWorkPermitDeadline() : null
+  const workPermitRenewal = workPermitWindow()
 
-  return <HomeClient posts={posts} news={news} workPermitDaysLeft={workPermitDaysLeft} />
+  return <HomeClient posts={posts} news={news} workPermitRenewal={workPermitRenewal} />
 }

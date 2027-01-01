@@ -1,5 +1,5 @@
 import { supabaseAdmin } from '@/lib/supabase'
-import { getSessionUser } from '@/lib/auth'
+import { requireStaffPage } from '@/lib/auth'
 import { EMPLOYER_ALERT_AHEAD_DAYS, EMPLOYER_RECHECK_DAYS } from '@/lib/growth/config'
 import { EMPLOYER_COLUMNS, dueWorkers, fetchEmployerCertificates, workersFromCerts, type EmployerAccount } from '@/lib/growth/employer'
 import { fetchWmedicalEmployerNames, wmedicalBridgeConfigured } from '@/lib/certs/wmedical'
@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic'
 // due for their annual checkup.
 
 export default async function EmployersPage() {
-  const me = await getSessionUser()
+  const me = await requireStaffPage()
   const { data: accounts, error } = await supabaseAdmin
     .from('employer_accounts')
     .select(EMPLOYER_COLUMNS)

@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
-import { getSessionUser, hashPassword } from '@/lib/auth'
+import { getStaffUser, hashPassword } from '@/lib/auth'
 
 export async function GET() {
-  const me = await getSessionUser()
+  const me = await getStaffUser()
   if (!me || me.role !== 'manager') {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
@@ -18,7 +18,7 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  const me = await getSessionUser()
+  const me = await getStaffUser()
   if (!me || me.role !== 'manager') {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }

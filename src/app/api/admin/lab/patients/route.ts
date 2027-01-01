@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabaseAdmin } from '@/lib/supabase'
-import { getSessionUser } from '@/lib/auth'
+import { getStaffUser } from '@/lib/auth'
 import { logLeadAccess, requestIp } from '@/lib/audit'
 import { upsertPatient, validatePatientInput, type IdType } from '@/lib/certs/patients'
 
@@ -10,7 +10,7 @@ const SELECT = 'id, name, phone, dob, gender, consent_pdpa, created_at'
 
 // GET /api/admin/lab/patients?q=...  — search by name or phone
 export async function GET(req: NextRequest) {
-  const me = await getSessionUser()
+  const me = await getStaffUser()
   if (!me) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
   const q = req.nextUrl.searchParams.get('q')?.trim()
@@ -24,7 +24,7 @@ export async function GET(req: NextRequest) {
 
 // POST /api/admin/lab/patients  — create (dedup by national-id hash)
 export async function POST(req: NextRequest) {
-  const me = await getSessionUser()
+  const me = await getStaffUser()
   if (!me) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
   const body = await req.json().catch(() => null)

@@ -2,6 +2,7 @@ import { supabaseAdmin } from '@/lib/supabase'
 import { sendLeadNotification } from '@/lib/email'
 import { notifyLineGroup } from '@/lib/line-notify'
 import { NextRequest, NextResponse } from 'next/server'
+import { checkRateLimit, clientIp } from '@/lib/rate-limit'
 
 // Allowed values for the user-supplied source tag. Anything else falls back
 // to the website default. We keep the list closed so this public endpoint
@@ -31,6 +32,9 @@ function cleanUtm(value: unknown): string | null {
 
 export async function POST(req: NextRequest) {
   try {
+    if (!checkRateLimit('leads', clientIp(req), 8, 10 * 60 * 1000).allowed) {
+      return NextResponse.json({ error: 'ส่งคำขอถี่เกินไป กรุณารอสักครู่แล้วลองใหม่' }, { status: 429 })
+    }
     const body = await req.json()
     const { service, first_name, last_name, phone, age, gender } = body
     const note = typeof body.note === 'string' ? body.note.slice(0, 2000) : body.note
