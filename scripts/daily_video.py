@@ -103,6 +103,8 @@ def pick_post(sb) -> dict | None:
     since = (datetime.now(timezone.utc) - timedelta(days=30)).isoformat()
     rows = (sb.table("posts").select(cols)
             .eq("status", "published").is_("short_video_url", "null")
+            # news posts are promotions and render on /news, which has no clip player
+            .neq("service", "news")
             .gte("published_at", since).order("published_at", desc=True).limit(30).execute().data)
     for r in rows:
         if r.get("service") not in SKIP_SERVICES and len(_plain(r.get("content") or "")) > 600:
